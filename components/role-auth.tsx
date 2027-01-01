@@ -10,10 +10,9 @@ import { Logo } from "./ui";
 
 type PortalRole = "student" | "faculty" | "superadmin";
 
-const DEV_ACCOUNTS: { role: PortalRole; label: string; email: string; password?: string; tone: string }[] = [
-  { role: "student", label: "Student", email: "aarav.deshmukh@medya-demo.edu", password: "MedyaDemo@2027", tone: "bg-sage text-forest border-emerald/30" },
-  { role: "faculty", label: "Faculty", email: "meera.joshi@medya-demo.edu", password: "MedyaDemo@2027", tone: "bg-amber-soft text-[#8c5a0d] border-gold/40" },
-  { role: "superadmin", label: "Super Admin", email: "sahiliarvind1234@gmail.com", tone: "bg-lotus-soft text-rubric border-lotus/40" },
+const DEMO_ACCOUNTS: { role: PortalRole; label: string; sub: string; email: string; password: string; tone: string }[] = [
+  { role: "student", label: "Demo Student", sub: "Aarav · Batch B1", email: "aarav.deshmukh@medya-demo.edu", password: "MedyaDemo@2027", tone: "bg-sage text-forest border-emerald/35 hover:bg-mint" },
+  { role: "faculty", label: "Demo Faculty", sub: "Dr. Meera Joshi", email: "meera.joshi@medya-demo.edu", password: "MedyaDemo@2027", tone: "bg-amber-soft text-[#8c5a0d] border-gold/45 hover:bg-[#f6e4bc]" },
 ];
 
 const ROLES: { id: PortalRole; label: string; short: string; icon: IconName; accent: string; desc: string }[] = [
@@ -43,7 +42,7 @@ const ROLES: { id: PortalRole; label: string; short: string; icon: IconName; acc
   },
 ];
 
-export function RoleAuth({ showDevQuickLogin = false }: { showDevQuickLogin?: boolean }) {
+export function RoleAuth({ showDemoLogin = false }: { showDemoLogin?: boolean }) {
   const [selected, setSelected] = useState<PortalRole>("student");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -51,12 +50,11 @@ export function RoleAuth({ showDevQuickLogin = false }: { showDevQuickLogin?: bo
   const [quickError, setQuickError] = useState<string | null>(null);
   const current = ROLES.find((r) => r.id === selected)!;
 
-  function handleQuick(acc: (typeof DEV_ACCOUNTS)[number]) {
+  function handleQuick(acc: (typeof DEMO_ACCOUNTS)[number]) {
     setQuickError(null);
     setSelected(acc.role);
     setEmail(acc.email);
-    setPassword(acc.password ?? "");
-    if (!acc.password) return; // Super Admin password isn't stored — pre-fill email only.
+    setPassword(acc.password);
     setQuickBusy(acc.role);
     const fd = new FormData();
     fd.set("email", acc.email);
@@ -176,27 +174,29 @@ export function RoleAuth({ showDevQuickLogin = false }: { showDevQuickLogin?: bo
             </ActionForm>
           </div>
 
-          {showDevQuickLogin && (
-            <div className="mt-5 rounded-2xl border border-dashed border-emerald/40 bg-mint/60 p-3.5">
-              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-forest">
+          {showDemoLogin && (
+            <div className="mt-5 rounded-2xl border border-dashed border-emerald/45 bg-mint/70 p-3.5">
+              <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-forest">
                 <Icon name="sparkles" className="size-3.5 text-gold" />
-                Quick Test Login (dev mode only — hidden in production)
+                Quick Demo Access — one tap to fill &amp; log in
               </p>
-              <div className="flex flex-wrap gap-2">
-                {DEV_ACCOUNTS.map((acc) => (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {DEMO_ACCOUNTS.map((acc) => (
                   <button
                     key={acc.role}
                     type="button"
                     disabled={quickBusy !== null}
                     onClick={() => handleQuick(acc)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition hover:-translate-y-0.5 cursor-pointer disabled:opacity-50 ${acc.tone}`}
+                    className={`flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 cursor-pointer disabled:opacity-50 ${acc.tone}`}
                   >
-                    {quickBusy === acc.role ? "Signing in…" : acc.password ? `Login: ${acc.label}` : `Fill: ${acc.label}`}
+                    <span className="text-sm font-bold leading-tight">
+                      {quickBusy === acc.role ? "Signing in…" : acc.label}
+                    </span>
+                    <span className="text-[11px] opacity-80">{acc.sub}</span>
                   </button>
                 ))}
               </div>
               {quickError && <p className="mt-2 text-xs font-semibold text-rubric">{quickError}</p>}
-              <p className="mt-1.5 text-[11px] text-fade">Student &amp; Faculty sign in immediately. Super Admin pre-fills your email so you just type your password.</p>
             </div>
           )}
 
