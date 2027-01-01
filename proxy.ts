@@ -3,8 +3,18 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Refreshes the session cookie and keeps signed-out visitors on the public pages.
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const isPublic = ["/", "/login", "/register"].includes(path);
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!url || !key) {
+    console.error("Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY environment variables.");
+    return isPublic ? NextResponse.next({ request }) : NextResponse.redirect(new URL("/login", request.url));
+  }
+
   let response = NextResponse.next({ request });
-  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  const supabase = createServerClient(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (all) => {
@@ -14,14 +24,19 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data } = await supabase.auth.getUser();
-  const path = request.nextUrl.pathname;
-  if (!data.user && !["/", "/login", "/register"].includes(path))
-    return NextResponse.redirect(new URL("/login", request.url));
-  // Stop non-faculty before any faculty page starts rendering.
-  if (data.user && path.startsWith("/faculty")) {
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
-    if (profile?.role !== "faculty") return NextResponse.redirect(new URL("/dashboard", request.url));
+
+  try {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user && !isPublic)
+      return NextResponse.redirect(new URL("/login", request.url));
+    // Stop non-faculty before any faculty page starts rendering.
+    if (data.user && path.startsWith("/faculty")) {
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+      if (profile?.role !== "faculty") return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+  } catch (err) {
+    console.error("proxy auth check failed:", err);
+    if (!isPublic) return NextResponse.redirect(new URL("/login", request.url));
   }
   return response;
 }

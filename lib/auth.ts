@@ -21,19 +21,28 @@ export function isSuperAdminEmail(email?: string | null) {
 }
 
 export const currentUser = cache(async (): Promise<AuthUser | null> => {
-  const supabase = await db();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return null;
-  const { data: profile } = await supabase.from("profiles").select("id, full_name, role").eq("id", data.user.id).single();
-  if (!profile) return null;
-  const email = data.user.email ?? "";
-  return {
-    id: profile.id,
-    email,
-    full_name: profile.full_name,
-    role: profile.role as Role,
-    is_superadmin: profile.role === "faculty" && isSuperAdminEmail(email),
-  };
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    console.error("Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY.");
+    return null;
+  }
+  try {
+    const supabase = await db();
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) return null;
+    const { data: profile } = await supabase.from("profiles").select("id, full_name, role").eq("id", data.user.id).single();
+    if (!profile) return null;
+    const email = data.user.email ?? "";
+    return {
+      id: profile.id,
+      email,
+      full_name: profile.full_name,
+      role: profile.role as Role,
+      is_superadmin: profile.role === "faculty" && isSuperAdminEmail(email),
+    };
+  } catch (err) {
+    console.error("currentUser failed:", err);
+    return null;
+  }
 });
 
 export async function requireUser() {
