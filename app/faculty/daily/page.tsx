@@ -4,12 +4,12 @@ import { Live } from "@/components/live";
 import { Icon } from "@/components/icons";
 import { Empty } from "@/components/ui";
 import { dayActivity, validDay } from "@/lib/day";
-import { minutes, when } from "@/lib/format";
+import { minutesL, whenL } from "@/lib/content-i18n";
 import { getI18n } from "@/lib/i18n-server";
 import { db } from "@/lib/supabase/server";
 
 export default async function Daily({ searchParams }: { searchParams: Promise<{ class?: string; date?: string }> }) {
-  const [q, { t }] = await Promise.all([searchParams, getI18n()]);
+  const [q, { lang, t }] = await Promise.all([searchParams, getI18n()]);
   const date = validDay(q.date);
   const classes = (await (await db()).from("classes").select("id, name, class_memberships(student_id, profiles(full_name))").order("name")).data ?? [];
   const current = classes.find((c) => c.id === q.class) ?? classes[0];
@@ -39,7 +39,7 @@ export default async function Daily({ searchParams }: { searchParams: Promise<{ 
       </form>
 
       {!members.length ? (
-        <Empty>No students in this batch yet.</Empty>
+        <Empty>{t.noStudentsJoined}</Empty>
       ) : (
         <div className="card overflow-hidden p-4">
           <div className="overflow-x-auto">
@@ -63,13 +63,13 @@ export default async function Daily({ searchParams }: { searchParams: Promise<{ 
                       <td>
                         <span className={`pill ${r.seconds > 0 ? "pill-sage" : "bg-cream text-fade"}`}>
                           <Icon name="clock" className="size-3.5" />
-                          {minutes(r.seconds)}
+                          {minutesL(r.seconds, lang)}
                         </span>
                       </td>
                       <td className="tabular-nums font-semibold">{r.questions}</td>
                       <td className="tabular-nums font-semibold text-emerald">{r.correct}</td>
                       <td className="tabular-nums">{r.recitations.length}</td>
-                      <td className="text-xs text-fade">{r.last ? when(r.last) : "Not this day"}</td>
+                      <td className="text-xs text-fade">{r.last ? whenL(r.last, lang) : "—"}</td>
                     </tr>
                   ))}
               </tbody>

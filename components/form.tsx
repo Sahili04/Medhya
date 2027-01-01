@@ -1,14 +1,15 @@
 "use client";
 import { startTransition, useActionState } from "react";
 import type { FormState } from "@/app/actions/auth";
+import { getDict, type Lang } from "@/lib/i18n";
 import { Icon } from "./icons";
 
-export function ActionForm({ action, submit, children, className }: {
-  action: (state: FormState, data: FormData) => Promise<FormState>; submit: string; children: React.ReactNode; className?: string;
+export function ActionForm({ action, submit, children, className, lang = "en" }: {
+  action: (state: FormState, data: FormData) => Promise<FormState>; submit: string; children: React.ReactNode; className?: string; lang?: Lang;
 }) {
   const [state, run, pending] = useActionState(action, null);
+  const t = getDict(lang);
   return (
-    // onSubmit keeps what was typed when the server reports a problem.
     <form className={className} onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); startTransition(() => run(data)); }}>
       {children}
       {state?.error && (
@@ -23,7 +24,7 @@ export function ActionForm({ action, submit, children, className }: {
           <span>{state.message}</span>
         </div>
       )}
-      <button className="btn w-full sm:w-auto" disabled={pending}>{pending ? "Please wait…" : submit}</button>
+      <button className="btn w-full sm:w-auto" disabled={pending}>{pending ? t.pleaseWait : submit}</button>
     </form>
   );
 }

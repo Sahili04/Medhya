@@ -11,7 +11,7 @@ import { getI18n } from "@/lib/i18n-server";
 import { db } from "@/lib/supabase/server";
 
 export default async function Assignments() {
-  const [{ t }, s] = await Promise.all([getI18n(), db()]);
+  const [{ lang, t }, s] = await Promise.all([getI18n(), db()]);
   const [classes, list, titles, chapters] = await Promise.all([
     s.from("classes").select("id, name").order("name"),
     s.from("assignments").select("id, title, due_at, classes(name)").order("due_at", { ascending: false }),
@@ -29,7 +29,7 @@ export default async function Assignments() {
       <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr]">
         <section className="card p-5">
           <h2>{t.activeAssignments}</h2>
-          {!list.data?.length && <Empty>No assignments yet. Create one using the form.</Empty>}
+          {!list.data?.length && <Empty>{t.noAssignmentsYet}</Empty>}
           <div className="space-y-3">
             {list.data?.map((a: any) => (
               <Link key={a.id} href={`/faculty/assignments/${a.id}`} className="card-soft card-hover flex flex-wrap items-center justify-between gap-2 p-4">
@@ -38,7 +38,7 @@ export default async function Assignments() {
                   <p className="text-xs font-semibold text-fade">{a.classes?.name}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Due at={a.due_at} />
+                  <Due lang={lang} at={a.due_at} />
                   <Icon name="arrow" className="size-4 text-emerald" />
                 </div>
               </Link>

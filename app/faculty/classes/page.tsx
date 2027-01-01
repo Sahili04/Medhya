@@ -14,7 +14,7 @@ function parseCapacity(batch: string | null) {
 }
 
 export default async function Classes() {
-  const [{ t }, { data, error }] = await Promise.all([
+  const [{ lang, t }, { data, error }] = await Promise.all([
     getI18n(),
     (await db()).from("classes").select("*, class_memberships(student_id, profiles(full_name))").order("created_at"),
   ]);
@@ -56,7 +56,7 @@ export default async function Classes() {
                   <CopyCode code={c.join_code} />
                 </div>
 
-                {cap && <Meter label={`Batch seats filled (${joined} of ${cap})`} value={pct} tone={pct >= 90 ? "gold" : "emerald"} />}
+                {cap && <Meter label={`${t.seatsFilled} (${joined} / ${cap})`} value={pct} tone={pct >= 90 ? "gold" : "emerald"} />}
 
                 {/* Quick classroom action buttons */}
                 <div className="grid grid-cols-3 gap-2">
@@ -78,7 +78,7 @@ export default async function Classes() {
                 <div>
                   <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-fade">{t.enrolledStudents} ({joined})</h3>
                   {!joined ? (
-                    <p className="text-sm text-fade">No students have joined this batch yet.</p>
+                    <p className="text-sm text-fade">{t.noStudentsJoined}</p>
                   ) : (
                     <ul className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
                       {c.class_memberships.map((m: any) => (
@@ -103,9 +103,9 @@ export default async function Classes() {
                 </div>
 
                 <div className="mt-auto border-t border-rule pt-4">
-                  <ActionForm action={addStudent} submit="Add student by email">
+                  <ActionForm lang={lang} action={addStudent} submit={t.addStudentBtn}>
                     <input type="hidden" name="class_id" value={c.id} />
-                    <label className="label !mb-2">Quick-add registered student<input className="field" type="email" name="email" required placeholder="student@college.edu" /></label>
+                    <label className="label !mb-2">{t.quickAddStudent}<input className="field" type="email" name="email" required placeholder="student@college.edu" /></label>
                   </ActionForm>
                 </div>
               </div>
@@ -124,11 +124,11 @@ export default async function Classes() {
             {t.designNewBatch}
           </h2>
           <p className="mb-4 text-sm text-fade">{t.batchesSub}</p>
-          <ActionForm action={createClass} submit={t.createBatchBtn}>
+          <ActionForm lang={lang} action={createClass} submit={t.createBatchBtn}>
             <div className="grid gap-x-4 sm:grid-cols-2">
-              <label className="label sm:col-span-2">Class / Batch Name<input className="field" name="name" required placeholder="1st Year BAMS — Batch B1" /></label>
-              <label className="label">Batch Label / Year<input className="field" name="batch" placeholder="B1 · 2026" /></label>
-              <label className="label">Expected Students<input className="field" type="number" name="capacity" min={1} max={500} placeholder="60" /></label>
+              <label className="label sm:col-span-2">{t.classNameLabel}<input className="field" name="name" required placeholder="1st Year BAMS — Batch B1" /></label>
+              <label className="label">{t.batchLabelInput}<input className="field" name="batch" placeholder="B1 · 2026" /></label>
+              <label className="label">{t.expectedStudents}<input className="field" type="number" name="capacity" min={1} max={500} placeholder="60" /></label>
             </div>
           </ActionForm>
         </section>

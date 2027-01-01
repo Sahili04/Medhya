@@ -1,4 +1,5 @@
-import { LEVELS } from "@/lib/format";
+import { LEVELS_I18N } from "@/lib/content-i18n";
+import { getDict, type Lang } from "@/lib/i18n";
 import { Buddy } from "./buddy";
 import { Icon } from "./icons";
 
@@ -25,8 +26,9 @@ export function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
 }
 
 /** Seven steps from first exposure to mastered. */
-export function Mastery({ level = 1, due = false, started = true }: { level?: number; due?: boolean; started?: boolean }) {
-  const name = !started ? "Not started" : due && level === 7 ? LEVELS[8] : LEVELS[level];
+export function Mastery({ level = 1, due = false, started = true, lang = "en" }: { level?: number; due?: boolean; started?: boolean; lang?: Lang }) {
+  const t = getDict(lang);
+  const name = !started ? t.notStarted : due && level === 7 ? LEVELS_I18N[lang][8] : LEVELS_I18N[lang][level];
   return (
     <span className={`pill ${!started ? "bg-cream text-fade border border-rule" : level === 7 ? "pill-gold" : due ? "pill-lotus" : "pill-sage"}`}>
       <span className="flex gap-0.5" aria-hidden="true">
@@ -67,11 +69,11 @@ export function Verse({ text, className = "text-2xl" }: { text: string; classNam
   );
 }
 
-export const SampleNote = ({ item }: { item: { is_sample: boolean; status: string } }) =>
+export const SampleNote = ({ item, lang = "en" }: { item: { is_sample: boolean; status: string }; lang?: Lang }) =>
   item.is_sample || !["approved", "published"].includes(item.status) ? (
     <p className="note my-3 flex items-start gap-2 text-sm">
       <Icon name="sparkles" className="mt-0.5 size-4 shrink-0 text-gold" />
-      <span>Demo content, awaiting faculty verification. Check it against your prescribed text before relying on it.</span>
+      <span>{getDict(lang).demoNote}</span>
     </p>
   ) : null;
 

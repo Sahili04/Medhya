@@ -5,12 +5,12 @@ import { ActionForm } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { TestFields } from "@/components/test-fields";
 import { Empty } from "@/components/ui";
-import { when } from "@/lib/format";
+import { whenL } from "@/lib/content-i18n";
 import { getI18n } from "@/lib/i18n-server";
 import { db } from "@/lib/supabase/server";
 
 export default async function Tests() {
-  const [{ t }, s] = await Promise.all([getI18n(), db()]);
+  const [{ lang, t }, s] = await Promise.all([getI18n(), db()]);
   const [classes, tests] = await Promise.all([
     s.from("classes").select("id, name").order("name"),
     s.from("tests").select("id, title, due_at, published, classes(name)").order("created_at", { ascending: false }),
@@ -24,16 +24,16 @@ export default async function Tests() {
       <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr]">
         <section className="card p-5">
           <h2>{t.yourTests}</h2>
-          {!tests.data?.length && <Empty>No tests yet. Create your first assessment on the right.</Empty>}
+          {!tests.data?.length && <Empty>{t.noTestsYet}</Empty>}
           <div className="space-y-3">
-            {tests.data?.map((t: any) => (
-              <Link key={t.id} href={`/faculty/tests/${t.id}`} className="card-soft card-hover flex flex-wrap items-center justify-between gap-2 p-4">
+            {tests.data?.map((test: any) => (
+              <Link key={test.id} href={`/faculty/tests/${test.id}`} className="card-soft card-hover flex flex-wrap items-center justify-between gap-2 p-4">
                 <div>
-                  <strong className="font-serif text-lg text-forest">{t.title}</strong>
-                  <p className="text-xs text-fade">{t.classes?.name} · closes {when(t.due_at)}</p>
+                  <strong className="font-serif text-lg text-forest">{test.title}</strong>
+                  <p className="text-xs text-fade">{test.classes?.name} · {t.closes} {whenL(test.due_at, lang)}</p>
                 </div>
-                <span className={`pill ${t.published ? "pill-sage" : "pill-gold"}`}>
-                  {t.published ? "Published" : "Draft"}
+                <span className={`pill ${test.published ? "pill-sage" : "pill-gold"}`}>
+                  {test.published ? t.published : t.draft}
                 </span>
               </Link>
             ))}

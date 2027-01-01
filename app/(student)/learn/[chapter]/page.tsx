@@ -8,8 +8,8 @@ import { ActionForm } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { Empty, Leaf } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { bookLabel, CHAPTER_I18N, LEVELS_I18N, SUTRASTHANA } from "@/lib/content-i18n";
 import { getI18n } from "@/lib/i18n-server";
-import { LEVELS } from "@/lib/format";
 import { db } from "@/lib/supabase/server";
 
 const SWAY = [
@@ -25,7 +25,7 @@ const SWAY = [
 
 export default async function Chapter({ params }: { params: Promise<{ chapter: string }> }) {
   const { chapter } = await params;
-  const [user, { t }] = await Promise.all([requireUser(), getI18n()]);
+  const [user, { lang, t }] = await Promise.all([requireUser(), getI18n()]);
   const s = await db();
   const { data: c } = await s.from("chapters").select("*").eq("id", chapter).maybeSingle();
   if (!c) notFound();
@@ -36,6 +36,10 @@ export default async function Chapter({ params }: { params: Promise<{ chapter: s
   const level = new Map((progress.data ?? []).map((p) => [p.item_id, p.level]));
   const list = verses.data ?? [];
   const next = list.find((v) => (level.get(v.id) ?? 1) < 3) ?? list.find((v) => (level.get(v.id) ?? 1) < 7);
+  const loc = lang === "en" ? null : CHAPTER_I18N[c.id]?.[lang];
+  const chName = loc?.name ?? c.name;
+  const chTrick = loc?.trick ?? c.memory_trick;
+  const chExample = loc?.example ?? c.real_example;
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -45,24 +49,24 @@ export default async function Chapter({ params }: { params: Promise<{ chapter: s
 
       <Banner
         art="manuscript"
-        eyebrow={`${c.book} · Sutrasthana ${c.number}`}
-        title={c.name}
+        eyebrow={`${bookLabel(c.book, lang)} · ${SUTRASTHANA[lang]} ${c.number}`}
+        title={chName}
         right={
           next && (
             <Link className="btn btn-gold" href={`/shloka/${next.id}`}>
-              Continue Verse {next.verse_no}
+              {t.verse} {next.verse_no}
               <Icon name="arrow" className="size-4" />
             </Link>
           )
         }
       >
-        {list.length} verses in this chapter{c.recite_list ? ` · Recite: ${c.recite_list.replaceAll(",", ", ")}` : ""}
+        {list.length} {t.versesInChapter}{c.recite_list ? ` · ${t.reciteLabel}: ${c.recite_list.replaceAll(",", ", ")}` : ""}
       </Banner>
 
       {/* Centered HALF-IMAGE visual cards for Memory Trick & Real-Life Example */}
-      {(c.memory_trick || c.real_example) && (
+      {(chTrick || chExample) && (
         <div className="grid gap-5 md:grid-cols-2">
-          {c.memory_trick && (
+          {chTrick && (
             <div className="card overflow-hidden">
               <div className="relative h-36">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -74,11 +78,11 @@ export default async function Chapter({ params }: { params: Promise<{ chapter: s
                 </span>
               </div>
               <div className="p-5">
-                <p className="text-sm leading-relaxed text-ink">{c.memory_trick}</p>
+                <p className="text-sm leading-relaxed text-ink">{chTrick}</p>
               </div>
             </div>
           )}
-          {c.real_example && (
+          {chExample && (
             <div className="card overflow-hidden">
               <div className="relative h-36">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -90,13 +94,13 @@ export default async function Chapter({ params }: { params: Promise<{ chapter: s
                 </span>
               </div>
               <div className="p-5">
-                <p className="text-sm leading-relaxed text-ink">{c.real_example}</p>
+                <p className="text-sm leading-relaxed text-ink">{chExample}</p>
               </div>
             </div>
           )}
         </div>
       )}
-      <p className="text-center text-xs text-fade">Study aids written for MEDHYA, separate from the classical text.</p>
+      <p className="text-center text-xs text-fade">{t.studyAidNote}</p>
 
       {/* Joyful centered Duolingo-style stepping path */}
       <section className="card p-6 sm:p-8">
@@ -142,7 +146,7 @@ export default async function Chapter({ params }: { params: Promise<{ chapter: s
                   </span>
                   <div className="min-w-0 flex-1 text-left">
                     <span className="deva block truncate text-base font-medium text-forest" lang="sa">{snippet}</span>
-                    <span className="text-xs font-semibold text-fade">{l ? LEVELS[l] : isNext ? "Up next — tap to start" : `Verse ${v.verse_no}`}</span>
+                    <span className="text-xs font-semibold text-fade">{l ? LEVELS_I18N[lang][l] : isNext ? t.upNextStart : `${t.verse} ${v.verse_no}`}</span>
                   </div>
                   <Icon name="arrow" className="size-4 shrink-0 text-emerald" />
                 </Link>
@@ -154,11 +158,11 @@ export default async function Chapter({ params }: { params: Promise<{ chapter: s
 
       {user.role === "faculty" && (
         <section className="card p-6">
-          <h2>Edit Chapter Study Aids</h2>
-          <ActionForm action={saveAids} submit="Save study aids">
+          <h2>{t.editStudyAids}</h2>
+          <ActionForm lang={lang} action={saveAids} submit={t.saveStudyAids}>
             <input type="hidden" name="id" value={c.id} />
-            <label className="label">Trick to remember<textarea className="field" name="memory_trick" rows={3} defaultValue={c.memory_trick ?? ""} /></label>
-            <label className="label">Real-life example<textarea className="field" name="real_example" rows={3} defaultValue={c.real_example ?? ""} /></label>
+            <label className="label">{t.trickToRemember}<textarea className="field" name="memory_trick" rows={3} defaultValue={c.memory_trick ?? ""} /></label>
+            <label className="label">{t.fromDailyLife}<textarea className="field" name="real_example" rows={3} defaultValue={c.real_example ?? ""} /></label>
           </ActionForm>
         </section>
       )}

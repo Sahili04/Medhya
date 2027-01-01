@@ -9,7 +9,8 @@ import { Empty, Leaf, Meter, Verse } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n-server";
 import { ITEM_PATH, itemTitles } from "@/lib/content";
-import { day, minutes, weekdayLetter, when, xpLevel } from "@/lib/format";
+import { minutesL, SHLOKA_I18N, weekdayL, whenL } from "@/lib/content-i18n";
+import { day, xpLevel } from "@/lib/format";
 import { mastery, studentRecord } from "@/lib/progress";
 import { db } from "@/lib/supabase/server";
 
@@ -47,6 +48,11 @@ export default async function Dashboard() {
   const dailyPct = (100 * r.today) / goal.daily_goal_xp;
   const weeklyPct = (100 * r.weekXp) / goal.weekly_goal_xp;
 
+  const shlokaTitle = (x: { id: string; title: string }) => lang === "en" ? x.title : SHLOKA_I18N[x.id]?.[lang]?.title ?? x.title;
+  const itemLabel = (id: string) => {
+    const raw = titles.get(id)?.title ?? "";
+    return lang === "en" ? raw : SHLOKA_I18N[id]?.[lang]?.title ?? raw;
+  };
   const subjects: { href: string; title: string; sub: string; img: string; icon: IconName; badge: string; tone: string }[] = [
     { href: "/learn", title: t.chaptersTitle, sub: "27 · 456", img: "/art/manuscript.webp", icon: "book", badge: `${Math.round(shlokaPct)}%`, tone: "pill-sage" },
     { href: "/herbs", title: t.herbsTitle, sub: t.studyFlipCards, img: "/art/herbs.webp", icon: "leaf", badge: `${Math.round(herbPct)}%`, tone: "pill-gold" },
@@ -79,7 +85,7 @@ export default async function Dashboard() {
           </div>
         }
       >
-        {minutes(studySeconds)} · {pending.length} {t.pending}
+        {minutesL(studySeconds, lang)} {t.totalWord} · {pending.length} {t.pending}
       </Banner>
 
       {/* Health-tracker-style 4 circular progress rings (horizontal on desktop, 2x2 on mobile) */}
@@ -121,8 +127,8 @@ export default async function Dashboard() {
                 </div>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="!mb-0.5 !text-xl">{next.title}</h2>
-                    <p className="text-sm text-fade">Read, tap words, hear the verse, and practice recall.</p>
+                    <h2 className="!mb-0.5 !text-xl">{shlokaTitle(next)}</h2>
+                    <p className="text-sm text-fade">{t.practiceHint}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Link className="btn" href={`/shloka/${next.id}`}>
@@ -189,10 +195,10 @@ export default async function Dashboard() {
                     <Link key={a.id} href="/assignments" className="card-soft card-hover block p-3.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <strong className="font-serif text-lg text-forest">{a.title}</strong>
-                        <span className={`pill ${overdue ? "pill-lotus" : "pill-gold"}`}>Due {when(a.due_at)}</span>
+                        <span className={`pill ${overdue ? "pill-lotus" : "pill-gold"}`}>{t.due} {whenL(a.due_at, lang)}</span>
                       </div>
                       <div className="mt-2">
-                        <Meter label="Completion" value={a.progress} tone={overdue ? "lotus" : "emerald"} />
+                        <Meter label={t.completion} value={a.progress} tone={overdue ? "lotus" : "emerald"} />
                       </div>
                     </Link>
                   );
@@ -229,7 +235,7 @@ export default async function Dashboard() {
               {r.week.map((d) => (
                 <li key={d.day} className={`flex flex-col items-center rounded-xl py-2 text-xs font-bold ${d.xp > 0 ? "bg-mint text-forest" : "bg-cream text-fade"}`}>
                   <Leaf filled={d.xp > 0} className="size-6" />
-                  <span className="mt-1">{weekdayLetter(d.day)}</span>
+                  <span className="mt-1">{weekdayL(d.day, lang)}</span>
                 </li>
               ))}
             </ol>
@@ -247,7 +253,7 @@ export default async function Dashboard() {
               <div className="space-y-2">
                 {weak.map((w) => (
                   <Link key={w.item_id} href={`${ITEM_PATH[w.kind]}/${w.item_id}`} className="card-soft card-hover flex items-center justify-between gap-2 px-3 py-2.5 text-sm">
-                    <span className="truncate font-semibold text-forest">{titles.get(w.item_id)!.title}</span>
+                    <span className="truncate font-semibold text-forest">{itemLabel(w.item_id)}</span>
                     <span className="pill pill-lotus shrink-0">{Math.round(w.accuracy)}%</span>
                   </Link>
                 ))}
@@ -270,7 +276,7 @@ export default async function Dashboard() {
                 {quizzes.map((q) => (
                   <div key={q.id} className="card-soft flex items-center justify-between px-3 py-2 text-sm">
                     <strong className="text-forest">{q.title}</strong>
-                    <span className="text-xs text-fade">{when(q.due_at)}</span>
+                    <span className="text-xs text-fade">{whenL(q.due_at, lang)}</span>
                   </div>
                 ))}
               </div>
@@ -304,7 +310,7 @@ export default async function Dashboard() {
               {r.classes.length ? t.joinAnotherBatch : t.joinBatch}
             </h2>
             <p className="mb-3 text-xs text-fade">{t.joinBatchHint}</p>
-            <ActionForm action={joinClass} submit={t.joinBatchBtn}>
+            <ActionForm lang={lang} action={joinClass} submit={t.joinBatchBtn}>
               <label className="label">{t.classJoinCode}<input className="field uppercase tracking-widest" name="code" required maxLength={12} placeholder="AB12CD34" /></label>
             </ActionForm>
           </div>

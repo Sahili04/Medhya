@@ -17,9 +17,11 @@ export type ManagedUser = {
 
 type Batch = { id: string; name: string };
 
-function IssuedCard({ issued }: { issued: NonNullable<NonNullable<AdminResult>["issued"]> }) {
+function IssuedCard({ issued, lang }: { issued: NonNullable<NonNullable<AdminResult>["issued"]>; lang: Lang }) {
+  const t = getDict(lang);
   const [copied, setCopied] = useState(false);
-  const text = `MEDHYA Login Access\nRole: ${issued.role}\nName: ${issued.name}\nEmail: ${issued.email}\nPassword: ${issued.password}`;
+  const roleWord = issued.role === "faculty" ? t.faculty : t.student;
+  const text = `MEDHYA\n${t.roleLabel}: ${roleWord}\n${t.fullNameLabel}: ${issued.name}\n${t.email}: ${issued.email}\n${t.tempPassword}: ${issued.password}`;
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
@@ -34,20 +36,20 @@ function IssuedCard({ issued }: { issued: NonNullable<NonNullable<AdminResult>["
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong className="flex items-center gap-1.5 font-serif text-lg text-forest">
           <Icon name="sparkles" className="size-4 text-gold" />
-          Issued Credentials (shown once — copy now)
+          {t.issuedCredsTitle}
         </strong>
         <button type="button" onClick={copy} className="btn btn-gold !min-h-9 !px-3.5 !py-1 !text-xs">
           <Icon name={copied ? "check" : "copy"} className="size-3.5" />
-          {copied ? "Copied!" : "Copy Login Details"}
+          {copied ? t.copied : t.copyLoginDetails}
         </button>
       </div>
       <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
         <div className="rounded-xl bg-white/85 px-3 py-2">
-          <dt className="text-[11px] font-bold uppercase tracking-wider text-fade">Email</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-wider text-fade">{t.email}</dt>
           <dd className="select-all font-semibold text-forest">{issued.email}</dd>
         </div>
         <div className="rounded-xl bg-white/85 px-3 py-2">
-          <dt className="text-[11px] font-bold uppercase tracking-wider text-fade">Temporary Password</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-wider text-fade">{t.tempPassword}</dt>
           <dd className="select-all font-mono font-bold text-emerald">{issued.password}</dd>
         </div>
       </dl>
@@ -73,7 +75,6 @@ export function AdminConsole({ lang = "en", users, batches, currentId }: { lang?
 
   return (
     <div className="space-y-6">
-      {/* Live status feedback & issued credentials banner */}
       {feedback?.error && (
         <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-lotus/40 bg-lotus-soft px-4 py-3 text-sm font-semibold text-rubric">
           <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
@@ -86,11 +87,10 @@ export function AdminConsole({ lang = "en", users, batches, currentId }: { lang?
             <Icon name="check" className="mt-0.5 size-4 shrink-0 text-emerald" />
             <span>{feedback.message}</span>
           </div>
-          {feedback.issued && <IssuedCard issued={feedback.issued} />}
+          {feedback.issued && <IssuedCard issued={feedback.issued} lang={lang} />}
         </div>
       )}
 
-      {/* Generate New Access Card */}
       <section className="card p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -117,29 +117,29 @@ export function AdminConsole({ lang = "en", users, batches, currentId }: { lang?
         >
           <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
             <label className="label">
-              Role
+              {t.roleLabel}
               <select className="field" name="role" value={role} onChange={(e) => setRole(e.target.value as "student" | "faculty")}>
-                <option value="student">Student</option>
-                <option value="faculty">Faculty / Teacher</option>
+                <option value="student">{t.student}</option>
+                <option value="faculty">{t.faculty}</option>
               </select>
             </label>
             <label className="label">
-              Full Name
+              {t.fullNameLabel}
               <input className="field" name="full_name" required placeholder={role === "student" ? "Aarav Deshmukh" : "Dr. Meera Joshi"} />
             </label>
             <label className="label">
-              Email Address
+              {t.email}
               <input className="field" type="email" name="email" required placeholder="name@college.edu" />
             </label>
             <label className="label">
-              Custom Password <span className="font-normal text-fade">(optional — auto-generated if blank)</span>
-              <input className="field" type="text" name="password" minLength={8} placeholder="Leave blank to auto-generate" />
+              {t.customPasswordLabel} <span className="font-normal text-fade">({t.optionalAutoGen})</span>
+              <input className="field" type="text" name="password" minLength={8} placeholder="••••••••" />
             </label>
             {role === "student" && (
               <label className="label">
-                Assign to Batch <span className="font-normal text-fade">(optional)</span>
+                {t.assignBatchLabel}
                 <select className="field" name="class_id" defaultValue="">
-                  <option value="">No batch yet</option>
+                  <option value="">{t.noBatchYet}</option>
                   {batches.map((b) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
@@ -149,12 +149,11 @@ export function AdminConsole({ lang = "en", users, batches, currentId }: { lang?
           </div>
           <button className="btn mt-2" disabled={creating}>
             <Icon name="shield" className="size-4" />
-            {creating ? "Generating…" : `Generate ${role === "faculty" ? "Faculty" : "Student"} Access`}
+            {creating ? t.pleaseWait : role === "faculty" ? t.generateFacultyAccess : t.generateStudentAccess}
           </button>
         </form>
       </section>
 
-      {/* Accounts Table with Revoke / Restore / Reset Password / Role Switch */}
       <section className="card p-5 sm:p-6">
         <h2 className="flex items-center gap-2 !text-2xl">
           <Icon name="people" className="size-5 text-emerald" />
@@ -164,11 +163,11 @@ export function AdminConsole({ lang = "en", users, batches, currentId }: { lang?
           <table>
             <thead>
               <tr>
-                <th>User</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Batches</th>
-                <th className="text-right">Super Admin Actions</th>
+                <th>{t.userCol}</th>
+                <th>{t.roleLabel}</th>
+                <th>{t.statusCol}</th>
+                <th>{t.batchesCol}</th>
+                <th className="text-right">{t.actionsCol}</th>
               </tr>
             </thead>
             <tbody>
@@ -183,22 +182,24 @@ export function AdminConsole({ lang = "en", users, batches, currentId }: { lang?
                         </span>
                         <div>
                           <strong className="block text-forest">
-                            {u.full_name} {isSelf && <span className="pill pill-gold ml-1 !px-2 !py-0.5 !text-[10px]">You</span>}
+                            {u.full_name} {isSelf && <span className="pill pill-gold ml-1 !px-2 !py-0.5 !text-[10px]">{t.youBadge}</span>}
                           </strong>
                           <span className="text-xs text-fade">{u.email}</span>
                         </div>
                       </div>
                     </td>
                     <td>
-                      <span className={`pill ${u.role === "faculty" ? "pill-gold" : "pill-sage"} capitalize`}>{u.role}</span>
+                      <span className={`pill ${u.role === "faculty" ? "pill-gold" : "pill-sage"}`}>
+                        {u.role === "faculty" ? t.faculty : t.student}
+                      </span>
                     </td>
                     <td>
                       {u.banned ? (
-                        <span className="pill pill-lotus">Revoked</span>
+                        <span className="pill pill-lotus">{t.revoked}</span>
                       ) : !u.confirmed ? (
-                        <span className="pill bg-amber-soft text-[#8c5a0d]">Unconfirmed</span>
+                        <span className="pill bg-amber-soft text-[#8c5a0d]">{t.unconfirmed}</span>
                       ) : (
-                        <span className="pill pill-sage">Active</span>
+                        <span className="pill pill-sage">{t.active}</span>
                       )}
                     </td>
                     <td className="text-xs text-fade">{u.classes.length ? u.classes.join(", ") : "—"}</td>
@@ -234,14 +235,14 @@ export function AdminConsole({ lang = "en", users, batches, currentId }: { lang?
                               }}
                               className="btn btn-quiet !min-h-8 !px-2.5 !py-1 !text-xs"
                             >
-                              Make {u.role === "faculty" ? "Student" : "Faculty"}
+                              {u.role === "faculty" ? t.makeStudent : t.makeFaculty}
                             </button>
                             <button
                               type="button"
                               disabled={acting}
                               onClick={() => {
                                 const verb = u.banned ? "restore" : "revoke";
-                                if (verb === "revoke" && !confirm(`Revoke login access for ${u.full_name}?`)) return;
+                                if (verb === "revoke" && !confirm(`${t.revokeAccess}: ${u.full_name}?`)) return;
                                 const fd = new FormData();
                                 fd.set("op", verb);
                                 fd.set("user_id", u.id);
