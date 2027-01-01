@@ -3,6 +3,7 @@ import { Banner } from "@/components/banner";
 import { Icon } from "@/components/icons";
 import { Empty, Meter } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { getI18n } from "@/lib/i18n-server";
 import { db } from "@/lib/supabase/server";
 
 const ART_CYCLE = [
@@ -17,7 +18,7 @@ const ART_CYCLE = [
 ];
 
 export default async function Learn() {
-  const user = await requireUser();
+  const [user, { t }] = await Promise.all([requireUser(), getI18n()]);
   const s = await db();
   const [chapters, verses, progress] = await Promise.all([
     s.from("chapters").select("*").order("position"),
@@ -33,8 +34,8 @@ export default async function Learn() {
 
   return (
     <div className="space-y-8">
-      <Banner art="manuscript" eyebrow="Samhita Adhyayana 1" title="Shloka Chapters">
-        Pick a chapter below to follow the verse journey with memory tricks, real-life examples, and recall games.
+      <Banner art="manuscript" eyebrow="Samhita Adhyayana 1" title={t.chaptersTitle}>
+        {t.chaptersSub}
       </Banner>
 
       {!books.length && <Empty>The syllabus has not been loaded yet. Ask your administrator to run syllabus.sql.</Empty>}
@@ -83,7 +84,7 @@ export default async function Learn() {
                           <span className="text-xs text-fade">Ready for faculty verses</span>
                         )}
                         <div className="mt-3 flex items-center justify-between text-sm font-bold text-emerald">
-                          <span>{started > 0 ? "Continue chapter" : "Start learning"}</span>
+                          <span>{started > 0 ? t.continueChapter : t.startLearning}</span>
                           <Icon name="arrow" className="size-4 transition group-hover:translate-x-1" />
                         </div>
                       </div>

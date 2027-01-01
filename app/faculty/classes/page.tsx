@@ -5,6 +5,7 @@ import { CopyCode } from "@/components/botanical";
 import { ActionForm, Confirm } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { Empty, Meter } from "@/components/ui";
+import { getI18n } from "@/lib/i18n-server";
 import { db } from "@/lib/supabase/server";
 
 function parseCapacity(batch: string | null) {
@@ -13,13 +14,16 @@ function parseCapacity(batch: string | null) {
 }
 
 export default async function Classes() {
-  const { data, error } = await (await db()).from("classes").select("*, class_memberships(student_id, profiles(full_name))").order("created_at");
+  const [{ t }, { data, error }] = await Promise.all([
+    getI18n(),
+    (await db()).from("classes").select("*, class_memberships(student_id, profiles(full_name))").order("created_at"),
+  ]);
   if (error) throw new Error(error.message);
 
   return (
     <div className="space-y-7">
-      <Banner art="forest" eyebrow="Google Classroom–Style Console" title="Batches &amp; Class Codes">
-        Design 1st Year B1 / B2 batches, set student capacity, and share joining codes with your students.
+      <Banner art="forest" eyebrow={t.navBatches} title={t.batchesTitle}>
+        {t.batchesSub}
       </Banner>
 
       {!data.length && <Empty>Create your first batch below. MEDHYA automatically generates a unique joining code.</Empty>}
@@ -46,7 +50,7 @@ export default async function Classes() {
                 {/* Joining code row */}
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rule bg-cream p-3.5">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-fade">Share joining code</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-fade">{t.shareJoinCode}</p>
                     <p className="text-xs text-fade">Students enter this code on their dashboard</p>
                   </div>
                   <CopyCode code={c.join_code} />
@@ -58,21 +62,21 @@ export default async function Classes() {
                 <div className="grid grid-cols-3 gap-2">
                   <Link className="btn btn-quiet !min-h-9 !px-2 !py-1.5 !text-xs" href={`/faculty/daily?class=${c.id}`}>
                     <Icon name="clock" className="size-3.5" />
-                    Daily Log
+                    {t.dailyLog}
                   </Link>
                   <Link className="btn btn-quiet !min-h-9 !px-2 !py-1.5 !text-xs" href="/faculty/assignments">
                     <Icon name="work" className="size-3.5" />
-                    Homework
+                    {t.navHomework}
                   </Link>
                   <Link className="btn btn-quiet !min-h-9 !px-2 !py-1.5 !text-xs" href="/faculty/tests">
                     <Icon name="test" className="size-3.5" />
-                    Tests
+                    {t.navTests}
                   </Link>
                 </div>
 
                 {/* Students chip list */}
                 <div>
-                  <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-fade">Enrolled Students ({joined})</h3>
+                  <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-fade">{t.enrolledStudents} ({joined})</h3>
                   {!joined ? (
                     <p className="text-sm text-fade">No students have joined this batch yet.</p>
                   ) : (
@@ -117,10 +121,10 @@ export default async function Classes() {
             <span className="flex size-9 items-center justify-center rounded-xl bg-sage text-forest">
               <Icon name="plus" className="size-5" />
             </span>
-            Design a New Batch
+            {t.designNewBatch}
           </h2>
-          <p className="mb-4 text-sm text-fade">Enter the batch name and expected student count. A unique joining code is generated automatically.</p>
-          <ActionForm action={createClass} submit="Create batch & generate code">
+          <p className="mb-4 text-sm text-fade">{t.batchesSub}</p>
+          <ActionForm action={createClass} submit={t.createBatchBtn}>
             <div className="grid gap-x-4 sm:grid-cols-2">
               <label className="label sm:col-span-2">Class / Batch Name<input className="field" name="name" required placeholder="1st Year BAMS — Batch B1" /></label>
               <label className="label">Batch Label / Year<input className="field" name="batch" placeholder="B1 · 2026" /></label>
@@ -132,11 +136,11 @@ export default async function Classes() {
         <section className="card bg-gradient-to-br from-[#fcfaf4] to-[#fbf1da] p-6">
           <span className="pill pill-lotus mb-3">
             <Icon name="shield" className="size-3.5" />
-            Super Admin Only
+            {t.superAdminOnly}
           </span>
-          <h2 className="!text-2xl">Generate or Revoke Access</h2>
+          <h2 className="!text-2xl">{t.generateOrRevoke}</h2>
           <p className="text-sm text-ink">
-            Public sign-up is turned off. Only the <strong>Super Admin</strong> can generate Student and Faculty logins, reset temporary passwords, switch roles, or revoke access.
+            {t.accessConsoleSub}
           </p>
           <ul className="mt-4 space-y-2 text-sm text-ink">
             <li className="flex items-start gap-2"><Icon name="check" className="mt-0.5 size-4 shrink-0 text-emerald" /> Generate auto-confirmed logins with one-click copyable credentials.</li>
@@ -145,7 +149,7 @@ export default async function Classes() {
           </ul>
           <Link href="/faculty/access" className="btn mt-5 w-full">
             <Icon name="shield" className="size-4" />
-            Open Super Admin Access Console →
+            {t.openAccessConsole}
           </Link>
         </section>
       </div>

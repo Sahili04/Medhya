@@ -6,23 +6,24 @@ import { Icon } from "@/components/icons";
 import { TestFields } from "@/components/test-fields";
 import { Empty } from "@/components/ui";
 import { when } from "@/lib/format";
+import { getI18n } from "@/lib/i18n-server";
 import { db } from "@/lib/supabase/server";
 
 export default async function Tests() {
-  const s = await db();
+  const [{ t }, s] = await Promise.all([getI18n(), db()]);
   const [classes, tests] = await Promise.all([
     s.from("classes").select("id, name").order("name"),
     s.from("tests").select("id, title, due_at, published, classes(name)").order("created_at", { ascending: false }),
   ]);
   return (
     <div className="space-y-6">
-      <Banner src="/images/scenes/scene-4.jpg" eyebrow="Custom Question Builder" title="Tests &amp; Assessments">
-        Create custom tests tailored to any batch, add questions, and publish when ready.
+      <Banner src="/images/scenes/scene-4.jpg" eyebrow={t.navTests} title={t.facultyTestsTitle}>
+        {t.testsSub}
       </Banner>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr]">
         <section className="card p-5">
-          <h2>Your Tests</h2>
+          <h2>{t.yourTests}</h2>
           {!tests.data?.length && <Empty>No tests yet. Create your first assessment on the right.</Empty>}
           <div className="space-y-3">
             {tests.data?.map((t: any) => (
@@ -42,7 +43,7 @@ export default async function Tests() {
         <section className="card p-6">
           <h2 className="flex items-center gap-2">
             <Icon name="plus" className="size-5 text-emerald" />
-            New Custom Test
+            {t.newCustomTest}
           </h2>
           {!classes.data?.length ? (
             <Empty>Create a batch first.</Empty>

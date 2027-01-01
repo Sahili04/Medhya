@@ -5,13 +5,14 @@ import { ActionForm } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { Empty, Leaf, Mastery, Meter } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
+import { getI18n } from "@/lib/i18n-server";
 import { itemTitles } from "@/lib/content";
 import { average, minutes, xpLevel } from "@/lib/format";
 import { studentRecord } from "@/lib/progress";
 import { db } from "@/lib/supabase/server";
 
 export default async function ProgressPage() {
-  const user = await requireRole("student");
+  const [user, { t }] = await Promise.all([requireRole("student"), getI18n()]);
   const s = await db();
   const [r, titles, badges, goals] = await Promise.all([
     studentRecord(user.id),
@@ -26,29 +27,29 @@ export default async function ProgressPage() {
 
   return (
     <div className="space-y-6">
-      <Banner art="rise" focus="center 18%" eyebrow={`Level ${xpLevel(r.total)}`} title="Your Progress &amp; Badges">
-        {r.total} XP earned across {totalRounds} practice rounds.
+      <Banner art="rise" focus="center 18%" eyebrow={`${t.level} ${xpLevel(r.total)}`} title={t.progressTitle}>
+        {r.total} XP · {totalRounds} {t.practiceRounds}
       </Banner>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile label="Total XP" value={r.total} sub={`Level ${xpLevel(r.total)}`} icon="sparkles" tone="gold" />
-        <StatTile label="Practice Rounds" value={totalRounds} icon="repeat" tone="forest" />
-        <StatTile label="Time Studied" value={minutes(totalSec)} icon="clock" tone="moss" />
-        <StatTile label="Avg Accuracy" value={avgScore} icon="award" tone="lotus" />
+        <StatTile label={t.totalXp} value={r.total} sub={`${t.level} ${xpLevel(r.total)}`} icon="sparkles" tone="gold" />
+        <StatTile label={t.practiceRounds} value={totalRounds} icon="repeat" tone="forest" />
+        <StatTile label={t.timeStudied} value={minutes(totalSec)} icon="clock" tone="moss" />
+        <StatTile label={t.avgAccuracy} value={avgScore} icon="award" tone="lotus" />
       </div>
 
       <section className="card p-5">
         <h2 className="flex items-center gap-2">
           <Icon name="flame" className="size-5 text-gold" />
-          Weekly Consistency Challenge
+          {t.weeklyChallenge}
         </h2>
-        <Meter label={`Practise 5 of the last 7 days (${Math.min(days, 5)} / 5)`} value={(Math.min(days, 5) / 5) * 100} tone={days >= 5 ? "gold" : "emerald"} />
+        <Meter label={`${Math.min(days, 5)} / 5`} value={(Math.min(days, 5) / 5) * 100} tone={days >= 5 ? "gold" : "emerald"} />
       </section>
 
       <section className="card p-5 sm:p-6">
         <h2 className="flex items-center gap-2">
           <Icon name="award" className="size-5 text-gold" />
-          Achievement Badges
+          {t.badges}
         </h2>
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {(badges.data ?? []).map((b) => {
@@ -85,10 +86,10 @@ export default async function ProgressPage() {
         </section>
 
         <section className="card p-5">
-          <h2>Adjust Daily Goals</h2>
-          <ActionForm action={saveGoals} submit="Save goals">
-            <label className="label">Daily XP target<input className="field" type="number" name="daily_goal_xp" min={10} max={500} defaultValue={goals.data?.daily_goal_xp} /></label>
-            <label className="label">Weekly XP target<input className="field" type="number" name="weekly_goal_xp" min={50} max={3000} defaultValue={goals.data?.weekly_goal_xp} /></label>
+          <h2>{t.adjustGoals}</h2>
+          <ActionForm action={saveGoals} submit={t.saveGoals}>
+            <label className="label">{t.dailyXpTarget}<input className="field" type="number" name="daily_goal_xp" min={10} max={500} defaultValue={goals.data?.daily_goal_xp} /></label>
+            <label className="label">{t.weeklyXpTarget}<input className="field" type="number" name="weekly_goal_xp" min={50} max={3000} defaultValue={goals.data?.weekly_goal_xp} /></label>
           </ActionForm>
         </section>
       </div>

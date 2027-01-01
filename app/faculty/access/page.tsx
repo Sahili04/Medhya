@@ -1,10 +1,11 @@
 import { AdminConsole, type ManagedUser } from "@/components/admin-console";
 import { Banner } from "@/components/banner";
 import { requireSuperAdmin } from "@/lib/auth";
+import { getI18n } from "@/lib/i18n-server";
 import { admin } from "@/lib/supabase/server";
 
 export default async function AccessPage() {
-  const actor = await requireSuperAdmin();
+  const [actor, { lang, t }] = await Promise.all([requireSuperAdmin(), getI18n()]);
   const a = admin();
 
   const [authList, profilesRes, classesRes, membershipsRes] = await Promise.all([
@@ -41,10 +42,10 @@ export default async function AccessPage() {
 
   return (
     <div className="space-y-6">
-      <Banner art="forest" eyebrow="Super Admin Only" title="Access Control Console">
-        Generate new Student or Faculty accounts, reset temporary passwords, switch roles, or revoke login access immediately.
+      <Banner art="forest" eyebrow={t.superAdminOnly} title={t.accessConsoleTitle}>
+        {t.accessConsoleSub}
       </Banner>
-      <AdminConsole users={users} batches={classesRes.data ?? []} currentId={actor.id} />
+      <AdminConsole lang={lang} users={users} batches={classesRes.data ?? []} currentId={actor.id} />
     </div>
   );
 }

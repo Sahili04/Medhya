@@ -1,6 +1,7 @@
 "use client";
 import { startTransition, useActionState, useState } from "react";
 import { createAccess, resetUserPassword, switchUserRole, toggleAccess, type AdminResult } from "@/app/actions/admin";
+import { getDict, type Lang } from "@/lib/i18n";
 import { Icon } from "./icons";
 
 export type ManagedUser = {
@@ -54,7 +55,8 @@ function IssuedCard({ issued }: { issued: NonNullable<NonNullable<AdminResult>["
   );
 }
 
-export function AdminConsole({ users, batches, currentId }: { users: ManagedUser[]; batches: Batch[]; currentId: string }) {
+export function AdminConsole({ lang = "en", users, batches, currentId }: { lang?: Lang; users: ManagedUser[]; batches: Batch[]; currentId: string }) {
+  const t = getDict(lang);
   const [role, setRole] = useState<"student" | "faculty">("student");
   const [createState, runCreate, creating] = useActionState(createAccess, null);
   const [rowState, runRow, acting] = useActionState(async (_: AdminResult, form: FormData) => {
@@ -96,13 +98,13 @@ export function AdminConsole({ users, batches, currentId }: { users: ManagedUser
               <span className="flex size-9 items-center justify-center rounded-xl bg-sage text-forest">
                 <Icon name="plus" className="size-5" />
               </span>
-              Generate New Access
+              {t.generateNewAccess}
             </h2>
-            <p className="mt-1 text-sm text-fade">Create a Student or Faculty account instantly with an auto-confirmed login and copyable password.</p>
+            <p className="mt-1 text-sm text-fade">{t.accessConsoleSub}</p>
           </div>
           <div className="flex gap-2">
-            <span className="pill pill-sage">{activeCount} active</span>
-            {revokedCount > 0 && <span className="pill pill-lotus">{revokedCount} revoked</span>}
+            <span className="pill pill-sage">{activeCount} {t.active}</span>
+            {revokedCount > 0 && <span className="pill pill-lotus">{revokedCount} {t.revoked}</span>}
           </div>
         </div>
 
@@ -156,7 +158,7 @@ export function AdminConsole({ users, batches, currentId }: { users: ManagedUser
       <section className="card p-5 sm:p-6">
         <h2 className="flex items-center gap-2 !text-2xl">
           <Icon name="people" className="size-5 text-emerald" />
-          All Accounts ({users.length})
+          {t.allAccounts} ({users.length})
         </h2>
         <div className="overflow-x-auto">
           <table>
@@ -216,7 +218,7 @@ export function AdminConsole({ users, batches, currentId }: { users: ManagedUser
                           }}
                           className="btn btn-quiet !min-h-8 !px-2.5 !py-1 !text-xs"
                         >
-                          Reset Password
+                          {t.resetPassword}
                         </button>
                         {!isSelf && (
                           <>
@@ -252,7 +254,7 @@ export function AdminConsole({ users, batches, currentId }: { users: ManagedUser
                                   : "border-lotus/40 bg-lotus-soft text-rubric hover:bg-lotus hover:text-white"
                               }`}
                             >
-                              {u.banned ? "Restore Access" : "Revoke Access"}
+                              {u.banned ? t.restoreAccess : t.revokeAccess}
                             </button>
                           </>
                         )}

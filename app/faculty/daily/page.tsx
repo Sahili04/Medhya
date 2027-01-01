@@ -5,10 +5,11 @@ import { Icon } from "@/components/icons";
 import { Empty } from "@/components/ui";
 import { dayActivity, validDay } from "@/lib/day";
 import { minutes, when } from "@/lib/format";
+import { getI18n } from "@/lib/i18n-server";
 import { db } from "@/lib/supabase/server";
 
 export default async function Daily({ searchParams }: { searchParams: Promise<{ class?: string; date?: string }> }) {
-  const q = await searchParams;
+  const [q, { t }] = await Promise.all([searchParams, getI18n()]);
   const date = validDay(q.date);
   const classes = (await (await db()).from("classes").select("id, name, class_memberships(student_id, profiles(full_name))").order("name")).data ?? [];
   const current = classes.find((c) => c.id === q.class) ?? classes[0];
@@ -18,23 +19,23 @@ export default async function Daily({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <div className="space-y-6">
-      <Banner art="rise" focus="center 22%" eyebrow="Live Activity Tracker" title="Day-by-Day Study Log">
-        See exactly how much time each student spent, how many questions they solved, and every recitation on a chosen date.
+      <Banner art="rise" focus="center 22%" eyebrow={t.navDaily} title={t.dailyLogTitle}>
+        {t.dailyLogSub}
       </Banner>
       <Live />
 
       <form className="card-soft flex flex-wrap items-end gap-3 p-4">
         <label className="min-w-44 flex-1 text-xs font-bold uppercase tracking-wider text-fade">
-          Batch
+          {t.batch}
           <select className="field mt-1 text-sm font-semibold normal-case text-ink" name="class" defaultValue={current?.id}>
             {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </label>
         <label className="text-xs font-bold uppercase tracking-wider text-fade">
-          Date
+          {t.date}
           <input className="field mt-1 text-sm font-semibold normal-case text-ink" type="date" name="date" defaultValue={date} />
         </label>
-        <button className="btn btn-quiet">Show Day</button>
+        <button className="btn btn-quiet">{t.show}</button>
       </form>
 
       {!members.length ? (
@@ -44,7 +45,7 @@ export default async function Daily({ searchParams }: { searchParams: Promise<{ 
           <div className="overflow-x-auto">
             <table>
               <thead>
-                <tr><th>Student</th><th>Time in App</th><th>Questions</th><th>Fully Correct</th><th>Recitations</th><th>Last Active</th></tr>
+                <tr><th>{t.student}</th><th>{t.timeInApp}</th><th>{t.questions}</th><th>{t.fullyCorrect}</th><th>{t.recitations}</th><th>{t.lastActive}</th></tr>
               </thead>
               <tbody>
                 {rows

@@ -2,17 +2,21 @@ import Link from "next/link";
 import { Banner } from "@/components/banner";
 import { Icon } from "@/components/icons";
 import { Empty } from "@/components/ui";
+import { getI18n } from "@/lib/i18n-server";
 import { db } from "@/lib/supabase/server";
 
 const FALLBACK_ART = ["/art/herbs.webp", "/images/scenes/scene-2.jpg", "/images/scenes/scene-3.jpg", "/images/scenes/scene-4.jpg", "/art/forest.webp"];
 
 export default async function Herbs() {
-  const { data, error } = await (await db()).from("herb_modules").select("id, sanskrit_name, botanical_name, common_name, image_url").order("botanical_name");
+  const [{ t }, { data, error }] = await Promise.all([
+    getI18n(),
+    (await db()).from("herb_modules").select("id, sanskrit_name, botanical_name, common_name, image_url").order("botanical_name"),
+  ]);
   if (error) throw new Error(error.message);
   return (
     <div className="space-y-6">
-      <Banner art="herbs" focus="center bottom" eyebrow="Dravyaguna Memory Lab" title="Medicinal Herbs">
-        Explore Sanskrit names, botanical identities, classical properties, and flip-card quizzes.
+      <Banner art="herbs" focus="center bottom" eyebrow={t.featHerb} title={t.herbsTitle}>
+        {t.herbsSub}
       </Banner>
       {!data.length && <Empty>No herbs are published yet.</Empty>}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -31,7 +35,7 @@ export default async function Herbs() {
               <em className="mt-0.5 text-sm font-semibold text-emerald">{h.botanical_name}</em>
               {h.common_name && <p className="mt-1 text-xs text-fade">Common name: {h.common_name}</p>}
               <div className="mt-auto flex items-center justify-between pt-4 text-sm font-bold text-forest">
-                <span>Study &amp; flip cards</span>
+                <span>{t.studyFlipCards}</span>
                 <Icon name="arrow" className="size-4 text-emerald transition group-hover:translate-x-1" />
               </div>
             </div>

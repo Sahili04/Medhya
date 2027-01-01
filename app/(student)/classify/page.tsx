@@ -2,17 +2,21 @@ import Link from "next/link";
 import { Banner } from "@/components/banner";
 import { Icon } from "@/components/icons";
 import { Empty } from "@/components/ui";
+import { getI18n } from "@/lib/i18n-server";
 import { db } from "@/lib/supabase/server";
 
 const ART = ["/images/scenes/scene-3.jpg", "/art/manuscript.webp", "/images/scenes/scene-4.jpg", "/art/forest.webp"];
 
 export default async function Classify() {
-  const { data, error } = await (await db()).from("shloka_classifications").select("id, title, total_count, definition").order("created_at").order("title");
+  const [{ t }, { data, error }] = await Promise.all([
+    getI18n(),
+    (await db()).from("shloka_classifications").select("id, title, total_count, definition").order("created_at").order("title"),
+  ]);
   if (error) throw new Error(error.message);
   return (
     <div className="space-y-6">
-      <Banner src="/images/scenes/scene-3.jpg" eyebrow="Structured Prakara Study" title="Ayurveda Classification Lab">
-        Master Asthi, Sandhi, Snayu, Peshi counts and types with matching and recall challenges.
+      <Banner src="/images/scenes/scene-3.jpg" eyebrow={t.navClassify} title={t.classifyTitle}>
+        {t.classifySub}
       </Banner>
       {!data.length && <Empty>No modules are published yet.</Empty>}
       <div className="grid gap-5 sm:grid-cols-2">
@@ -28,7 +32,7 @@ export default async function Classify() {
               <h2 className="!mb-1 !text-xl">{c.title}</h2>
               <p className="text-sm text-fade">{c.definition}</p>
               <div className="mt-auto flex items-center justify-between pt-4 text-sm font-bold text-emerald">
-                <span>Explore types &amp; quiz</span>
+                <span>{t.exploreTypesQuiz}</span>
                 <Icon name="arrow" className="size-4 transition group-hover:translate-x-1" />
               </div>
             </div>

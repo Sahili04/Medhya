@@ -7,13 +7,14 @@ import { ActionForm } from "@/components/form";
 import { Icon, type IconName } from "@/components/icons";
 import { Empty, Leaf, Meter, Verse } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
+import { getI18n } from "@/lib/i18n-server";
 import { ITEM_PATH, itemTitles } from "@/lib/content";
 import { day, minutes, weekdayLetter, when, xpLevel } from "@/lib/format";
 import { mastery, studentRecord } from "@/lib/progress";
 import { db } from "@/lib/supabase/server";
 
 export default async function Dashboard() {
-  const user = await requireRole("student");
+  const [user, { lang, t }] = await Promise.all([requireRole("student"), getI18n()]);
   const s = await db();
   const [r, titles, goals, shlokas, herbs] = await Promise.all([
     studentRecord(user.id),
@@ -47,12 +48,12 @@ export default async function Dashboard() {
   const weeklyPct = (100 * r.weekXp) / goal.weekly_goal_xp;
 
   const subjects: { href: string; title: string; sub: string; img: string; icon: IconName; badge: string; tone: string }[] = [
-    { href: "/learn", title: "Shloka Chapters", sub: "27 chapters · verse journey", img: "/art/manuscript.webp", icon: "book", badge: `${Math.round(shlokaPct)}% mastered`, tone: "pill-sage" },
-    { href: "/herbs", title: "Dravyaguna Herbs", sub: "Flip cards & properties", img: "/art/herbs.webp", icon: "leaf", badge: `${Math.round(herbPct)}% mastered`, tone: "pill-gold" },
-    { href: "/classify", title: "Classification Lab", sub: "Asthi, Sandhi, Snayu, Peshi", img: "/images/scenes/scene-3.jpg", icon: "layers", badge: "Prakara", tone: "pill-sage" },
-    { href: "/revision", title: "Revision Today", sub: `${r.due.length} due for review`, img: "/art/rise.webp", icon: "repeat", badge: r.due.length ? `${r.due.length} due` : "All clear", tone: r.due.length ? "pill-lotus" : "pill-sage" },
-    { href: "/tests", title: "Tests & Quizzes", sub: "Faculty-made assessments", img: "/images/scenes/scene-4.jpg", icon: "test", badge: "Check scores", tone: "pill-gold" },
-    { href: "/compare", title: "Ayurveda vs Anatomy", sub: "Modern side-by-side", img: "/art/forest.webp", icon: "scale", badge: "Compare", tone: "pill-sage" },
+    { href: "/learn", title: t.chaptersTitle, sub: "27 · 456", img: "/art/manuscript.webp", icon: "book", badge: `${Math.round(shlokaPct)}%`, tone: "pill-sage" },
+    { href: "/herbs", title: t.herbsTitle, sub: t.studyFlipCards, img: "/art/herbs.webp", icon: "leaf", badge: `${Math.round(herbPct)}%`, tone: "pill-gold" },
+    { href: "/classify", title: t.classifyTitle, sub: "Asthi, Sandhi, Snayu, Peshi", img: "/images/scenes/scene-3.jpg", icon: "layers", badge: t.navClassify, tone: "pill-sage" },
+    { href: "/revision", title: t.revisionTitle, sub: `${r.due.length} ${t.due}`, img: "/art/rise.webp", icon: "repeat", badge: r.due.length ? `${r.due.length}` : t.allClear, tone: r.due.length ? "pill-lotus" : "pill-sage" },
+    { href: "/tests", title: t.testsTitle, sub: t.testsSub, img: "/images/scenes/scene-4.jpg", icon: "test", badge: t.navTests, tone: "pill-gold" },
+    { href: "/compare", title: t.compareTitle, sub: t.navAnatomy, img: "/art/forest.webp", icon: "scale", badge: t.navAnatomy, tone: "pill-sage" },
   ];
 
   return (
@@ -61,33 +62,33 @@ export default async function Dashboard() {
       <Banner
         art="gurukul"
         focus="center 30%"
-        eyebrow={`Level ${xpLevel(r.total)} · ${r.total} XP`}
-        title={`Namaste, ${user.full_name.split(" ")[0]}`}
+        eyebrow={`${t.level} ${xpLevel(r.total)} · ${r.total} XP`}
+        title={`${t.namaste}, ${user.full_name.split(" ")[0]}`}
         right={
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="pill bg-white/95 !px-3.5 !py-2 text-sm text-forest shadow">
               <Icon name="flame" className="size-4 text-gold" />
-              {r.streak} day streak
+              {r.streak} {t.dayStreak}
             </span>
             {next && (
               <Link className="btn btn-gold" href={`/shloka/${next.id}`}>
-                Continue learning
+                {t.continueLearning}
                 <Icon name="arrow" className="size-4" />
               </Link>
             )}
           </div>
         }
       >
-        {minutes(studySeconds)} practised total · {pending.length} pending homework {pending.length === 1 ? "task" : "tasks"}
+        {minutes(studySeconds)} · {pending.length} {t.pending}
       </Banner>
 
       {/* Health-tracker-style 4 circular progress rings (horizontal on desktop, 2x2 on mobile) */}
-      <section aria-label="Today's study vitals" className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+      <section aria-label={t.dailyXp} className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         {[
-          { label: "Daily XP", value: dailyPct, center: `${r.today}`, sub: `of ${goal.daily_goal_xp} XP`, color: "#2c6a48", track: "#e4ede0" },
-          { label: "Weekly Goal", value: weeklyPct, center: `${r.weekXp}`, sub: `of ${goal.weekly_goal_xp} XP`, color: "#c48723", track: "#fbf1da" },
-          { label: "Shloka Mastery", value: shlokaPct, center: `${Math.round(shlokaPct)}%`, sub: `${list.length} verses`, color: "#183b2a", track: "#e4ede0" },
-          { label: "Herb Mastery", value: herbPct, center: `${Math.round(herbPct)}%`, sub: `${herbs.data?.length ?? 0} herbs`, color: "#c45d55", track: "#f9eae7" },
+          { label: t.dailyXp, value: dailyPct, center: `${r.today}`, sub: `/ ${goal.daily_goal_xp} XP`, color: "#2c6a48", track: "#e4ede0" },
+          { label: t.weeklyGoal, value: weeklyPct, center: `${r.weekXp}`, sub: `/ ${goal.weekly_goal_xp} XP`, color: "#c48723", track: "#fbf1da" },
+          { label: t.shlokaMastery, value: shlokaPct, center: `${Math.round(shlokaPct)}%`, sub: `${list.length}`, color: "#183b2a", track: "#e4ede0" },
+          { label: t.herbMastery, value: herbPct, center: `${Math.round(herbPct)}%`, sub: `${herbs.data?.length ?? 0}`, color: "#c45d55", track: "#f9eae7" },
         ].map((m) => (
           <div key={m.label} className="card flex flex-col items-center gap-2.5 p-4 text-center sm:flex-row sm:text-left">
             <Ring value={m.value} size={68} stroke={7} color={m.color} track={m.track}>
@@ -109,7 +110,7 @@ export default async function Dashboard() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="pill pill-gold">
                 <Icon name="sparkles" className="size-3.5" />
-                Recommended Next
+                {t.recommendedNext}
               </span>
               <Lotus className="size-8" color="#c45d55" />
             </div>
@@ -125,12 +126,12 @@ export default async function Dashboard() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Link className="btn" href={`/shloka/${next.id}`}>
-                      Open verse
+                      {t.openVerse}
                       <Icon name="arrow" className="size-4" />
                     </Link>
                     <Link className="btn btn-quiet" href={`/recite/${next.id}`}>
                       <Icon name="mic" className="size-4" />
-                      Recite
+                      {t.recite}
                     </Link>
                   </div>
                 </div>
@@ -143,8 +144,8 @@ export default async function Dashboard() {
           {/* Vibrant Subject & Lab Cards (replaces plain text links!) */}
           <section>
             <div className="mb-3.5 flex items-center justify-between">
-              <h2 className="!mb-0">Explore Subjects &amp; Labs</h2>
-              <span className="text-xs font-bold uppercase tracking-wider text-fade">Tap any card</span>
+              <h2 className="!mb-0">{t.exploreSubjects}</h2>
+              <span className="text-xs font-bold uppercase tracking-wider text-fade">{t.tapAnyCard}</span>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {subjects.map((subj) => (
@@ -174,12 +175,12 @@ export default async function Dashboard() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="!mb-0 flex items-center gap-2">
                 <Icon name="work" className="size-5 text-emerald" />
-                My Homework
+                {t.myHomework}
               </h2>
-              <span className="pill pill-sage">{pending.length} pending · {r.assignments.length - pending.length} done</span>
+              <span className="pill pill-sage">{pending.length} {t.pending} · {r.assignments.length - pending.length} {t.completed}</span>
             </div>
             {!pending.length ? (
-              <Empty>All caught up! Enjoy exploring chapters or revising weak verses.</Empty>
+              <Empty>{t.noPendingHomework}</Empty>
             ) : (
               <div className="space-y-3">
                 {pending.slice(0, 4).map((a) => {
@@ -206,12 +207,12 @@ export default async function Dashboard() {
           <div className="card bg-gradient-to-br from-[#fcfaf4] to-[#eef5eb] p-4">
             <Says mood={r.today >= goal.daily_goal_xp ? "cheer" : r.today > 0 ? "happy" : r.streak > 0 ? "think" : "sleepy"}>
               {r.today >= goal.daily_goal_xp
-                ? "You reached today's goal! Wonderful work!"
+                ? t.buddyDone
                 : r.today > 0
-                ? `${goal.daily_goal_xp - r.today} XP more to bloom today's goal.`
+                ? `${goal.daily_goal_xp - r.today} ${t.buddyMore}`
                 : r.streak > 0
-                ? "One verse today keeps your streak alive."
-                : "Ready to learn one peaceful verse today?"}
+                ? t.buddyKeep
+                : t.buddyStart}
             </Says>
           </div>
 
@@ -220,9 +221,9 @@ export default async function Dashboard() {
             <div className="flex items-center justify-between">
               <h2 className="!mb-0 flex items-center gap-1.5">
                 <Icon name="flame" className="size-5 text-gold" />
-                {r.streak} Day Streak
+                {r.streak} {t.dayStreak}
               </h2>
-              <span className="pill pill-gold">Best: {r.longest}d</span>
+              <span className="pill pill-gold">{t.best}: {r.longest}d</span>
             </div>
             <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label="Practice in the last seven days">
               {r.week.map((d) => (
@@ -238,10 +239,10 @@ export default async function Dashboard() {
           <div className="card p-5">
             <h2 className="flex items-center gap-1.5">
               <Icon name="repeat" className="size-5 text-lotus" />
-              Worth Another Look
+              {t.worthAnotherLook}
             </h2>
             {!weak.length && !r.due.length ? (
-              <p className="text-sm text-fade">Nothing weak right now. Challenging verses will appear here automatically.</p>
+              <p className="text-sm text-fade">{t.nothingWeak}</p>
             ) : (
               <div className="space-y-2">
                 {weak.map((w) => (
@@ -254,7 +255,7 @@ export default async function Dashboard() {
             )}
             {r.due.length > 0 && (
               <Link className="btn btn-quiet mt-4 w-full" href="/revision">
-                Revise {r.due.length} due today
+                {t.reviseDueToday} ({r.due.length})
               </Link>
             )}
           </div>
@@ -263,7 +264,7 @@ export default async function Dashboard() {
             <div className="card p-5">
               <h2 className="flex items-center gap-1.5">
                 <Icon name="calendar" className="size-5 text-emerald" />
-                Coming Up
+                {t.comingUp}
               </h2>
               <div className="space-y-2">
                 {quizzes.map((q) => (
@@ -300,18 +301,18 @@ export default async function Dashboard() {
           <div className="card p-5">
             <h2 className="flex items-center gap-1.5">
               <Icon name="building" className="size-5 text-emerald" />
-              {r.classes.length ? "Join Another Batch" : "Join Your Batch"}
+              {r.classes.length ? t.joinAnotherBatch : t.joinBatch}
             </h2>
-            <p className="mb-3 text-xs text-fade">Enter the code shared by your faculty (e.g. 1st Year B1 or B2).</p>
-            <ActionForm action={joinClass} submit="Join batch">
-              <label className="label">Class joining code<input className="field uppercase tracking-widest" name="code" required maxLength={12} placeholder="AB12CD34" /></label>
+            <p className="mb-3 text-xs text-fade">{t.joinBatchHint}</p>
+            <ActionForm action={joinClass} submit={t.joinBatchBtn}>
+              <label className="label">{t.classJoinCode}<input className="field uppercase tracking-widest" name="code" required maxLength={12} placeholder="AB12CD34" /></label>
             </ActionForm>
           </div>
 
           <Link href="/progress" className="card card-hover flex items-center justify-between p-4">
             <span className="flex items-center gap-2.5 font-serif text-lg font-bold text-forest">
               <Icon name="award" className="size-5 text-gold" />
-              {r.badges.length} Badges Earned
+              {r.badges.length} {t.badgesEarned}
             </span>
             <Icon name="arrow" className="size-4 text-emerald" />
           </Link>

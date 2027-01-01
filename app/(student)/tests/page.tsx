@@ -3,17 +3,18 @@ import { Banner } from "@/components/banner";
 import { Icon } from "@/components/icons";
 import { Empty } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
+import { getI18n } from "@/lib/i18n-server";
 import { when } from "@/lib/format";
 import { db } from "@/lib/supabase/server";
 
 export default async function Tests() {
-  const user = await requireRole("student");
+  const [user, { t }] = await Promise.all([requireRole("student"), getI18n()]);
   const { data, error } = await (await db()).from("tests").select("*, test_attempts(score, total, submitted_at, student_id)").order("due_at", { ascending: false });
   if (error) throw new Error(error.message);
   return (
     <div className="space-y-6">
-      <Banner src="/images/scenes/scene-4.jpg" eyebrow="Faculty Assessments" title="Tests &amp; Quizzes">
-        Timed tests designed by your teachers — track your best scores right here.
+      <Banner src="/images/scenes/scene-4.jpg" eyebrow={t.navTests} title={t.testsTitle}>
+        {t.testsSub}
       </Banner>
       {!data.length && <Empty>No tests yet. They appear here when your faculty publishes one.</Empty>}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -34,10 +35,10 @@ export default async function Tests() {
                   </span>
                 </div>
                 <h2 className="mt-3 !mb-1 !text-xl">{t.title}</h2>
-                <p className="text-sm text-fade">Closes {when(t.due_at)}</p>
+                <p className="text-sm text-fade">{t.closes} {when(t.due_at)}</p>
               </div>
               <Link className={`btn mt-5 w-full ${best ? "btn-quiet" : ""}`} href={`/tests/${t.id}`}>
-                {best ? "Review / Retake" : "Open Test"}
+                {best ? t.reviewRetake : t.openTest}
                 <Icon name="arrow" className="size-4" />
               </Link>
             </div>

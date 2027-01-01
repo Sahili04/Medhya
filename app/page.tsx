@@ -3,33 +3,38 @@ import { redirect } from "next/navigation";
 import { Lotus } from "@/components/botanical";
 import { Buddy } from "@/components/buddy";
 import { Icon, type IconName } from "@/components/icons";
+import { LangSwitch } from "@/components/lang-switch";
 import { Logo, Verse } from "@/components/ui";
 import { currentUser } from "@/lib/auth";
-
-const FEATURES: { title: string; desc: string; img: string; icon: IconName; pill: string; tone: string }[] = [
-  { title: "Shloka Library", desc: "27 chapters & 456 verses with word-by-word meanings, tricks & daily examples.", img: "/art/manuscript.webp", icon: "book", pill: "456 Verses", tone: "pill-sage" },
-  { title: "Dravyaguna Herb Lab", desc: "Flip cards, classical properties, Sanskrit & botanical names.", img: "/art/herbs.webp", icon: "leaf", pill: "Visual Lab", tone: "pill-gold" },
-  { title: "Chanting & Recall", desc: "Listen, arrange, fill blanks, and recite verses step by step.", img: "/images/scenes/scene-2.jpg", icon: "mic", pill: "Practice", tone: "pill-lotus" },
-  { title: "Faculty & Batches", desc: "Create B1/B2 batches, custom tests, daily time logs & instant reports.", img: "/art/gurukul.webp", icon: "chart", pill: "Classroom", tone: "pill-sage" },
-];
+import { getI18n } from "@/lib/i18n-server";
 
 export default async function Home() {
-  const user = await currentUser();
+  const [user, { lang, t }] = await Promise.all([currentUser(), getI18n()]);
   if (user) redirect(user.role === "faculty" ? "/faculty" : "/dashboard");
+
+  const features: { title: string; desc: string; img: string; icon: IconName; pill: string; tone: string }[] = [
+    { title: t.featShloka, desc: t.featShlokaDesc, img: "/art/manuscript.webp", icon: "book", pill: "456", tone: "pill-sage" },
+    { title: t.featHerb, desc: t.featHerbDesc, img: "/art/herbs.webp", icon: "leaf", pill: t.navHerbs, tone: "pill-gold" },
+    { title: t.featChant, desc: t.featChantDesc, img: "/images/scenes/scene-2.jpg", icon: "mic", pill: t.recite, tone: "pill-lotus" },
+    { title: t.featFaculty, desc: t.featFacultyDesc, img: "/art/gurukul.webp", icon: "chart", pill: t.navBatches, tone: "pill-sage" },
+  ];
 
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-rule/80 bg-[#faf7f0]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Logo size="sm" />
-          <div className="hidden items-center gap-2 rounded-full border border-rule bg-white px-4 py-1.5 text-sm font-semibold text-fade sm:flex">
+          <div className="hidden items-center gap-2 rounded-full border border-rule bg-white px-4 py-1.5 text-sm font-semibold text-fade md:flex">
             <Lotus className="size-5" color="#c45d55" />
-            <span>Ayurveda Learning &amp; Memorization Platform</span>
+            <span>{t.brandSub}</span>
           </div>
-          <Link className="btn !min-h-10 !px-5 !py-1.5 !text-sm" href="/login">
-            <Icon name="shield" className="size-4" />
-            Log in
-          </Link>
+          <div className="flex items-center gap-2">
+            <LangSwitch lang={lang} compact />
+            <Link className="btn !min-h-10 !px-4 !py-1.5 !text-sm whitespace-nowrap" href="/login">
+              <Icon name="shield" className="size-4" />
+              {t.login}
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -38,31 +43,22 @@ export default async function Home() {
           <div>
             <span className="pill pill-gold mb-4">
               <Icon name="sparkles" className="size-3.5" />
-              Designed for 1st-Year BAMS Students &amp; Faculty
+              {t.heroBadge}
             </span>
-            <h1 className="!text-4xl leading-[1.08] sm:!text-5xl">
-              Learn Sanskrit shlokas by <span className="text-emerald">understanding</span>, not just repeating.
+            <h1 className="!text-4xl leading-[1.12] sm:!text-5xl">
+              {t.heroTitleA} <span className="text-emerald">{t.heroTitleHighlight}</span>{t.heroTitleB}
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-fade">
-              A joyful, botanical study companion with interactive verses, memory tricks, herb flashcards, chanting practice, and Google Classroom–style faculty dashboards.
-            </p>
+            <p className="mt-4 max-w-xl text-lg text-fade">{t.heroDesc}</p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link className="btn !px-7 !py-3" href="/login">
                 <Icon name="shield" className="size-5" />
-                Log in to MEDHYA
+                {t.loginToMedhya}
                 <Icon name="arrow" className="size-4" />
               </Link>
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-fade">
-                Access issued by Super Admin
+                {t.issuedByAdmin}
               </span>
-            </div>
-
-            <div className="mt-7 flex flex-wrap gap-4 text-sm font-semibold text-forest">
-              <span className="inline-flex items-center gap-1.5"><Icon name="check" className="size-4 text-emerald" /> 27 Chapters</span>
-              <span className="inline-flex items-center gap-1.5"><Icon name="check" className="size-4 text-emerald" /> 456 Shlokas</span>
-              <span className="inline-flex items-center gap-1.5"><Icon name="check" className="size-4 text-emerald" /> Live Batch Reports</span>
-              <span className="inline-flex items-center gap-1.5"><Icon name="check" className="size-4 text-emerald" /> Mobile &amp; Desktop Ready</span>
             </div>
           </div>
 
@@ -78,7 +74,7 @@ export default async function Home() {
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <Buddy mood="cheer" className="size-12 shrink-0" />
-                    <p className="text-sm font-medium text-ink">Daily streak, XP rings &amp; gentle reminders keep you smiling.</p>
+                    <p className="text-sm font-medium text-ink">{t.heroBadge}</p>
                   </div>
                   <Lotus className="size-10 shrink-0" color="#c45d55" />
                 </div>
@@ -90,13 +86,13 @@ export default async function Home() {
         <section className="mt-14">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <span className="pill pill-sage mb-2">Interactive Modules</span>
-              <h2 className="!mb-0 !text-3xl">Everything you need in one serene space</h2>
+              <span className="pill pill-sage mb-2">{t.interactiveModules}</span>
+              <h2 className="!mb-0 !text-3xl">{t.landingModulesTitle}</h2>
             </div>
-            <Link href="/login" className="text-sm font-bold text-emerald hover:underline">Log in to explore →</Link>
+            <Link href="/login" className="text-sm font-bold text-emerald hover:underline">{t.loginToExplore}</Link>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map((f) => (
+            {features.map((f) => (
               <Link key={f.title} href="/login" className="card card-hover flex flex-col overflow-hidden">
                 <div className="relative h-36 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

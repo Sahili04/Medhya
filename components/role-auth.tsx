@@ -2,53 +2,35 @@
 import Link from "next/link";
 import { startTransition, useState } from "react";
 import { login } from "@/app/actions/auth";
+import { getDict, type Lang } from "@/lib/i18n";
 import { Lotus } from "./botanical";
 import { Buddy } from "./buddy";
 import { ActionForm } from "./form";
 import { Icon, type IconName } from "./icons";
+import { LangSwitch } from "./lang-switch";
 import { Logo } from "./ui";
 
 type PortalRole = "student" | "faculty" | "superadmin";
 
-const DEMO_ACCOUNTS: { role: PortalRole; label: string; sub: string; email: string; password: string; tone: string }[] = [
-  { role: "student", label: "Demo Student", sub: "Aarav · Batch B1", email: "aarav.deshmukh@medya-demo.edu", password: "MedyaDemo@2027", tone: "bg-sage text-forest border-emerald/35 hover:bg-mint" },
-  { role: "faculty", label: "Demo Faculty", sub: "Dr. Meera Joshi", email: "meera.joshi@medya-demo.edu", password: "MedyaDemo@2027", tone: "bg-amber-soft text-[#8c5a0d] border-gold/45 hover:bg-[#f6e4bc]" },
+const DEMO_ACCOUNTS: { role: PortalRole; key: "demoStudent" | "demoFaculty"; sub: string; email: string; password: string; tone: string }[] = [
+  { role: "student", key: "demoStudent", sub: "Aarav · B1", email: "aarav.deshmukh@medya-demo.edu", password: "MedyaDemo@2027", tone: "bg-sage text-forest border-emerald/35 hover:bg-mint" },
+  { role: "faculty", key: "demoFaculty", sub: "Dr. Meera Joshi", email: "meera.joshi@medya-demo.edu", password: "MedyaDemo@2027", tone: "bg-amber-soft text-[#8c5a0d] border-gold/45 hover:bg-[#f6e4bc]" },
 ];
 
-const ROLES: { id: PortalRole; label: string; short: string; icon: IconName; accent: string; desc: string }[] = [
-  {
-    id: "student",
-    label: "Student",
-    short: "BAMS Learner",
-    icon: "cap",
-    accent: "from-emerald to-forest",
-    desc: "Learn shlokas, herbs, classifications, practice recall, and track streaks.",
-  },
-  {
-    id: "faculty",
-    label: "Faculty",
-    short: "Teacher",
-    icon: "people",
-    accent: "from-[#c98924] to-[#9b6511]",
-    desc: "Manage B1/B2 batches, publish tests, track daily study time & homework.",
-  },
-  {
-    id: "superadmin",
-    label: "Super Admin",
-    short: "Full Access",
-    icon: "shield",
-    accent: "from-[#c45d55] to-[#8f352e]",
-    desc: "Only Super Admin can generate, reset, or revoke Student & Faculty access.",
-  },
-];
+export function RoleAuth({ lang = "en", showDemoLogin = false }: { lang?: Lang; showDemoLogin?: boolean }) {
+  const t = getDict(lang);
+  const roles: { id: PortalRole; label: string; short: string; icon: IconName; accent: string; desc: string }[] = [
+    { id: "student", label: t.student, short: t.studentShort, icon: "cap", accent: "from-emerald to-forest", desc: t.studentDesc },
+    { id: "faculty", label: t.faculty, short: t.facultyShort, icon: "people", accent: "from-[#c98924] to-[#9b6511]", desc: t.facultyDesc },
+    { id: "superadmin", label: t.superadmin, short: t.superadminShort, icon: "shield", accent: "from-[#c45d55] to-[#8f352e]", desc: t.superadminDesc },
+  ];
 
-export function RoleAuth({ showDemoLogin = false }: { showDemoLogin?: boolean }) {
   const [selected, setSelected] = useState<PortalRole>("student");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [quickBusy, setQuickBusy] = useState<string | null>(null);
   const [quickError, setQuickError] = useState<string | null>(null);
-  const current = ROLES.find((r) => r.id === selected)!;
+  const current = roles.find((r) => r.id === selected)!;
 
   function handleQuick(acc: (typeof DEMO_ACCOUNTS)[number]) {
     setQuickError(null);
@@ -87,28 +69,13 @@ export function RoleAuth({ showDemoLogin = false }: { showDemoLogin?: boolean })
           </div>
 
           <div className="relative p-8 text-white">
-            <span className="pill mb-3 bg-white/15 text-[#f6e6b8]">
-              {selected === "student" ? "1st Year BAMS Companion" : selected === "faculty" ? "Google Classroom–Style Studio" : "Super Admin Access Control"}
-            </span>
-            <h2 className="!text-3xl !text-white">
-              {selected === "student"
-                ? "Master Sanskrit shlokas with joy, stories & daily momentum."
-                : selected === "faculty"
-                ? "Guide every student batch with live daily progress & custom tests."
-                : "Generate or revoke Student and Faculty access in one click."}
-            </h2>
-            <p className="mt-3 text-sm text-[#e3e8df]">
-              {selected === "student"
-                ? "Interactive palm-leaf verses, word meanings, memory tricks, Dravyaguna herb lab, and streak tracking."
-                : selected === "faculty"
-                ? "Sign in with the email and password issued to you by your Super Admin."
-                : "Public sign-up is turned off. Only the Super Admin controls accounts, roles, passwords, and revocations."}
-            </p>
+            <span className="pill mb-3 bg-white/15 text-[#f6e6b8]">{current.label}</span>
+            <h2 className="!text-3xl !text-white">{current.desc}</h2>
             <div className="mt-6 flex items-center gap-3">
               <Buddy mood={selected === "student" ? "cheer" : "happy"} className="size-14 rounded-2xl bg-white/90 p-1" />
               <p className="text-xs text-[#e8e3d1]">
-                <strong className="block text-sm text-white">456 shlokas · 27 chapters</strong>
-                Charaka, Sushruta &amp; Ashtanga Hridaya syllabus ready
+                <strong className="block text-sm text-white">{t.brandSub}</strong>
+                {t.issuedByAdmin}
               </p>
             </div>
           </div>
@@ -116,23 +83,25 @@ export function RoleAuth({ showDemoLogin = false }: { showDemoLogin?: boolean })
 
         {/* Right: Clean Login-Only Form */}
         <div className="p-6 sm:p-9">
-          <div className="flex items-center justify-between lg:justify-end">
+          <div className="flex items-center justify-between gap-2">
             <Link href="/" className="lg:hidden"><Logo size="sm" /></Link>
-            <Link href="/" className="text-sm font-semibold text-fade hover:text-forest">← Home</Link>
+            <div className="ml-auto flex items-center gap-3">
+              <LangSwitch lang={lang} compact />
+              <Link href="/" className="text-sm font-semibold text-fade hover:text-forest whitespace-nowrap">← {t.home}</Link>
+            </div>
           </div>
 
           <div className="mt-5">
             <span className="pill pill-sage">
               <Icon name="shield" className="size-3.5" />
-              Secure Login · Choose Your Role
+              {t.chooseRoleBadge}
             </span>
-            <h1 className="mt-2.5 !text-3xl">Log in to MEDHYA</h1>
-            <p className="mt-1 text-sm text-fade">Select your role and sign in with the credentials issued by your Super Admin.</p>
+            <h1 className="mt-2.5 !text-3xl">{t.loginToMedhya}</h1>
+            <p className="mt-1 text-sm text-fade">{t.loginSub}</p>
           </div>
 
-          {/* 3-way Role Selector Cards */}
-          <div className="mt-5 grid gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label="Choose your role">
-            {ROLES.map((r) => {
+          <div className="mt-5 grid gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label={t.chooseRoleBadge}>
+            {roles.map((r) => {
               const active = selected === r.id;
               return (
                 <button
@@ -162,13 +131,13 @@ export function RoleAuth({ showDemoLogin = false }: { showDemoLogin?: boolean })
           </div>
 
           <div className="mt-5">
-            <ActionForm action={login} submit={`Log in as ${current.label}`}>
+            <ActionForm action={login} submit={`${t.loginAs} ${current.label}`}>
               <label className="label">
-                Email address
+                {t.email}
                 <input className="field" name="email" type="email" required autoComplete="email" placeholder="you@college.edu" value={email} onChange={(e) => setEmail(e.target.value)} />
               </label>
               <label className="label">
-                Password
+                {t.password}
                 <input className="field" name="password" type="password" required autoComplete="current-password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
               </label>
             </ActionForm>
@@ -178,7 +147,7 @@ export function RoleAuth({ showDemoLogin = false }: { showDemoLogin?: boolean })
             <div className="mt-5 rounded-2xl border border-dashed border-emerald/45 bg-mint/70 p-3.5">
               <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-forest">
                 <Icon name="sparkles" className="size-3.5 text-gold" />
-                Quick Demo Access — one tap to fill &amp; log in
+                {t.quickDemoHeading}
               </p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {DEMO_ACCOUNTS.map((acc) => (
@@ -190,7 +159,7 @@ export function RoleAuth({ showDemoLogin = false }: { showDemoLogin?: boolean })
                     className={`flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition hover:-translate-y-0.5 cursor-pointer disabled:opacity-50 ${acc.tone}`}
                   >
                     <span className="text-sm font-bold leading-tight">
-                      {quickBusy === acc.role ? "Signing in…" : acc.label}
+                      {quickBusy === acc.role ? t.signingIn : t[acc.key]}
                     </span>
                     <span className="text-[11px] opacity-80">{acc.sub}</span>
                   </button>
@@ -203,9 +172,9 @@ export function RoleAuth({ showDemoLogin = false }: { showDemoLogin?: boolean })
           <div className="mt-6 rounded-2xl border border-gold/30 bg-amber-soft px-4 py-3 text-xs text-[#694810]">
             <strong className="flex items-center gap-1.5 text-forest">
               <Icon name="shield" className="size-3.5 text-gold" />
-              Need login access?
+              {t.needAccess}
             </strong>
-            Only your institution&apos;s <strong>Super Admin</strong> can generate, reset, or revoke accounts. Public sign-up is disabled.
+            {t.needAccessNote}
           </div>
         </div>
       </div>

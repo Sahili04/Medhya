@@ -6,6 +6,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { Mastery, SampleNote, Verse } from "@/components/ui";
 import { Words } from "@/components/words";
 import { requireUser } from "@/lib/auth";
+import { getI18n } from "@/lib/i18n-server";
 import { loadItem } from "@/lib/content";
 import { EXERCISE_NAMES, exerciseTypes, verseLines } from "@/lib/exercises";
 import { db } from "@/lib/supabase/server";
@@ -23,7 +24,7 @@ const EX_ICON: Record<string, IconName> = {
 
 export default async function Shloka({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await requireUser();
+  const [user, { lang, t }] = await Promise.all([requireUser(), getI18n()]);
   const s = await db();
   const [{ data: x }, item, progress] = await Promise.all([
     s.from("shlokas").select("*, chapters(id, name, memory_trick, real_example), shloka_sources(name), shloka_word_meanings(*), shloka_line_audio(*)").eq("id", id).maybeSingle(),
@@ -91,7 +92,7 @@ export default async function Shloka({ params }: { params: Promise<{ id: string 
 
         {/* Opening-word anchor strip */}
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2 rounded-2xl bg-cream px-4 py-3 text-center">
-          <span className="text-xs font-bold uppercase tracking-wider text-fade">Line cues:</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-fade">{t.lineCues}:</span>
           {lines.map((l, i) => (
             <span key={i} className="pill pill-sage deva !text-sm">{i + 1}. {l.split(" ")[0]}</span>
           ))}
@@ -108,7 +109,7 @@ export default async function Shloka({ params }: { params: Promise<{ id: string 
               <div className="absolute inset-0 bg-gradient-to-t from-[#183b2a]/75 to-transparent" />
               <span className="pill pill-gold absolute bottom-3 left-1/2 -translate-x-1/2">
                 <Icon name="sparkles" className="size-3.5" />
-                {x.memory_trick ? "Memory Trick" : "Chapter Trick"}
+                {t.trickToRemember}
               </span>
             </div>
             <div className="p-5">
@@ -124,7 +125,7 @@ export default async function Shloka({ params }: { params: Promise<{ id: string 
               <div className="absolute inset-0 bg-gradient-to-t from-[#183b2a]/75 to-transparent" />
               <span className="pill pill-sage absolute bottom-3 left-1/2 -translate-x-1/2">
                 <Icon name="flower" className="size-3.5" />
-                {x.real_example ? "Real-Life Example" : "Chapter Example"}
+                {t.fromDailyLife}
               </span>
             </div>
             <div className="p-5">
@@ -138,12 +139,12 @@ export default async function Shloka({ params }: { params: Promise<{ id: string 
       <section className="card p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="!mb-0 !text-2xl">Practice &amp; Memorize</h2>
-            <p className="text-sm text-fade">Each button tests a little more of your memory — tap to play!</p>
+            <h2 className="!mb-0 !text-2xl">{t.practiceAndMemorize}</h2>
+            <p className="text-sm text-fade">{t.practiceHint}</p>
           </div>
           <Link className="btn btn-gold" href={`/recite/${id}`}>
             <Icon name="mic" className="size-4" />
-            Recite Aloud
+            {t.reciteAloud}
           </Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -167,10 +168,10 @@ export default async function Shloka({ params }: { params: Promise<{ id: string 
         <section className="card p-5 sm:p-6">
           <h2 className="flex items-center gap-2 !text-xl">
             <Icon name="book" className="size-5 text-emerald" />
-            Tap Any Word to Lift Its Meaning
+            {t.tapAnyWord}
           </h2>
           {x.imported && <p className="mb-3 text-xs text-fade">Meanings are general dictionary senses. The sense in this verse may be narrower.</p>}
-          <Words words={[...x.shloka_word_meanings].sort((a: any, b: any) => a.position - b.position)} />
+          <Words lang={lang} words={[...x.shloka_word_meanings].sort((a: any, b: any) => a.position - b.position)} />
         </section>
       )}
 
@@ -178,7 +179,7 @@ export default async function Shloka({ params }: { params: Promise<{ id: string 
       <section className="card p-5 sm:p-6">
         <h2 className="flex items-center gap-2 !text-xl">
           <Icon name="mic" className="size-5 text-gold" />
-          Listen &amp; Repeat
+          {t.listenAndRepeat}
         </h2>
         <div className="space-y-2">
           <Listen label="Full verse" url={x.audio_url} text={x.devanagari} />
@@ -194,7 +195,7 @@ export default async function Shloka({ params }: { params: Promise<{ id: string 
       {/* Line-by-line & meaning cards */}
       {meanings.length > 0 && (
         <section className="card p-5 sm:p-6">
-          <h2 className="!text-xl">Line by Line</h2>
+          <h2 className="!text-xl">{t.lineByLine}</h2>
           <div className="space-y-3">
             {lines.map((l, i) => (
               <div key={i} className="card-soft p-4">
@@ -207,10 +208,10 @@ export default async function Shloka({ params }: { params: Promise<{ id: string 
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        {infoCard("Translation", x.translation, "book")}
-        {infoCard("In Simple Words", x.explanation, "sparkles")}
-        {infoCard("Classical Context", x.context, "flower")}
-        {infoCard("Sandhi-vicheda", x.sandhi_vicheda, "layers", "deva text-lg")}
+        {infoCard(t.translation, x.translation, "book")}
+        {infoCard(t.inSimpleWords, x.explanation, "sparkles")}
+        {infoCard(t.classicalContext, x.context, "flower")}
+        {infoCard(t.sandhiVicheda, x.sandhi_vicheda, "layers", "deva text-lg")}
       </div>
     </article>
   );

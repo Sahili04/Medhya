@@ -5,9 +5,10 @@ import { PrintButton } from "@/components/print";
 import { itemTitles } from "@/lib/content";
 import { classReport } from "@/lib/faculty";
 import { day } from "@/lib/format";
+import { getI18n } from "@/lib/i18n-server";
 
 export default async function ReportPage({ searchParams }: { searchParams: Promise<{ class?: string; days?: string }> }) {
-  const q = await searchParams;
+  const [q, { t }] = await Promise.all([searchParams, getI18n()]);
   const days = [7, 30, 90].includes(Number(q.days)) ? Number(q.days) : 7;
   const [report, titles] = await Promise.all([classReport(q.class, days), itemTitles()]);
   const name = report.classes.find((c) => c.id === q.class)?.name ?? "All classes";
@@ -17,13 +18,13 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
       <Banner
         art="forest"
         eyebrow={`Generated ${day()}`}
-        title={`${days === 7 ? "Weekly" : `${days}-Day`} Report`}
+        title={`${t.reportsTitle} (${days}d)`}
         right={
           <div className="no-print flex flex-wrap gap-2">
             <PrintButton />
             <a className="btn btn-gold" href={`/faculty/report/csv?days=${days}${q.class ? `&class=${q.class}` : ""}`}>
               <Icon name="chart" className="size-4" />
-              Download CSV
+              {t.downloadCsv}
             </a>
           </div>
         }
@@ -36,11 +37,11 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <section className="card p-5">
-          <h2>Practice Activity</h2>
+          <h2>{t.practiceOverTime}</h2>
           <Daily report={report} />
         </section>
         <section className="card p-5">
-          <h2>Difficult Topics</h2>
+          <h2>{t.difficultTopics}</h2>
           <div className="space-y-2">
             {report.difficult
               .filter((d) => titles.has(d.id))

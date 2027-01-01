@@ -7,10 +7,11 @@ import { Icon } from "@/components/icons";
 import { Empty } from "@/components/ui";
 import { itemTitles } from "@/lib/content";
 import { day } from "@/lib/format";
+import { getI18n } from "@/lib/i18n-server";
 import { db } from "@/lib/supabase/server";
 
 export default async function Assignments() {
-  const s = await db();
+  const [{ t }, s] = await Promise.all([getI18n(), db()]);
   const [classes, list, titles, chapters] = await Promise.all([
     s.from("classes").select("id, name").order("name"),
     s.from("assignments").select("id, title, due_at, classes(name)").order("due_at", { ascending: false }),
@@ -21,13 +22,13 @@ export default async function Assignments() {
 
   return (
     <div className="space-y-6">
-      <Banner art="manuscript" eyebrow="Batch Homework Studio" title="Assignments">
-        Assign whole chapters, specific shlokas, herbs, or daily learning missions to any batch.
+      <Banner art="manuscript" eyebrow={t.navHomework} title={t.assignmentsTitle}>
+        {t.homeworkSub}
       </Banner>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.15fr]">
         <section className="card p-5">
-          <h2>Active Assignments</h2>
+          <h2>{t.activeAssignments}</h2>
           {!list.data?.length && <Empty>No assignments yet. Create one using the form.</Empty>}
           <div className="space-y-3">
             {list.data?.map((a: any) => (
@@ -48,7 +49,7 @@ export default async function Assignments() {
         <section className="card p-6">
           <h2 className="flex items-center gap-2">
             <Icon name="plus" className="size-5 text-emerald" />
-            Create New Assignment
+            {t.createNewAssignment}
           </h2>
           {!classes.data?.length ? (
             <Empty>Create a batch first on the Batches page.</Empty>

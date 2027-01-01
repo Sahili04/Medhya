@@ -3,12 +3,13 @@ import { Banner } from "@/components/banner";
 import { Icon } from "@/components/icons";
 import { Empty, Meter } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
+import { getI18n } from "@/lib/i18n-server";
 import { ITEM_PATH, itemTitles } from "@/lib/content";
 import { when } from "@/lib/format";
 import { studentRecord } from "@/lib/progress";
 
 export default async function Assignments() {
-  const user = await requireRole("student");
+  const [user, { t }] = await Promise.all([requireRole("student"), getI18n()]);
   const [r, titles] = await Promise.all([studentRecord(user.id), itemTitles()]);
   const group = (title: string, list: typeof r.assignments, empty: string, isDone = false) => (
     <section className="space-y-4">
@@ -51,11 +52,11 @@ export default async function Assignments() {
   );
   return (
     <div className="space-y-7">
-      <Banner art="manuscript" eyebrow="Google Classroom–Style Tasks" title="My Homework">
-        Digital practice counts toward every assignment. Your faculty decides whether it replaces written homework.
+      <Banner art="manuscript" eyebrow={t.navHomework} title={t.homeworkTitle}>
+        {t.homeworkSub}
       </Banner>
-      {group("To Do", r.assignments.filter((a) => !a.done), "Nothing pending right now! Great job staying ahead.")}
-      {group("Completed", r.assignments.filter((a) => a.done), "Completed homework will bloom here.", true)}
+      {group(t.toDo, r.assignments.filter((a) => !a.done), t.noPendingHomework)}
+      {group(t.completed, r.assignments.filter((a) => a.done), t.allClear, true)}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { ActionForm } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { Empty, Leaf } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { getI18n } from "@/lib/i18n-server";
 import { LEVELS } from "@/lib/format";
 import { db } from "@/lib/supabase/server";
 
@@ -24,7 +25,7 @@ const SWAY = [
 
 export default async function Chapter({ params }: { params: Promise<{ chapter: string }> }) {
   const { chapter } = await params;
-  const user = await requireUser();
+  const [user, { t }] = await Promise.all([requireUser(), getI18n()]);
   const s = await db();
   const { data: c } = await s.from("chapters").select("*").eq("id", chapter).maybeSingle();
   if (!c) notFound();
@@ -39,7 +40,7 @@ export default async function Chapter({ params }: { params: Promise<{ chapter: s
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <Link className="btn btn-quiet !min-h-9 !px-3.5 !py-1 !text-sm" href="/learn">
-        ← All chapters
+        ← {t.allChapters}
       </Link>
 
       <Banner
@@ -69,7 +70,7 @@ export default async function Chapter({ params }: { params: Promise<{ chapter: s
                 <div className="absolute inset-0 bg-gradient-to-t from-[#183b2a]/70 to-transparent" />
                 <span className="pill pill-gold absolute bottom-3 left-3">
                   <Icon name="sparkles" className="size-3.5" />
-                  Trick to Remember
+                  {t.trickToRemember}
                 </span>
               </div>
               <div className="p-5">
@@ -85,7 +86,7 @@ export default async function Chapter({ params }: { params: Promise<{ chapter: s
                 <div className="absolute inset-0 bg-gradient-to-t from-[#183b2a]/70 to-transparent" />
                 <span className="pill pill-sage absolute bottom-3 left-3">
                   <Icon name="flower" className="size-3.5" />
-                  From Daily Life
+                  {t.fromDailyLife}
                 </span>
               </div>
               <div className="p-5">
@@ -101,7 +102,7 @@ export default async function Chapter({ params }: { params: Promise<{ chapter: s
       <section className="card p-6 sm:p-8">
         <div className="mb-6 flex items-center justify-center gap-3 text-center">
           <Lotus className="size-8" color="#c45d55" />
-          <h2 className="!mb-0 !text-2xl">Verse Learning Path</h2>
+          <h2 className="!mb-0 !text-2xl">{t.verseLearningPath}</h2>
           <Lotus className="size-8" color="#c45d55" />
         </div>
 

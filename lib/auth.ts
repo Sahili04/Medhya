@@ -40,6 +40,7 @@ export const currentUser = cache(async (): Promise<AuthUser | null> => {
       is_superadmin: profile.role === "faculty" && isSuperAdminEmail(email),
     };
   } catch (err) {
+    if ((err as { digest?: string })?.digest === "DYNAMIC_SERVER_USAGE") throw err;
     console.error("currentUser failed:", err);
     return null;
   }

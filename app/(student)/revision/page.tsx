@@ -3,13 +3,14 @@ import { Banner } from "@/components/banner";
 import { Icon } from "@/components/icons";
 import { Empty, Mastery } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
+import { getI18n } from "@/lib/i18n-server";
 import { ITEM_PATH, itemTitles } from "@/lib/content";
 import { studentRecord } from "@/lib/progress";
 
 const NEXT = ["", "lines", "match", "arrange", "fill", "recall", "recall", "recall"];
 
 export default async function Revision() {
-  const user = await requireRole("student");
+  const [user, { t }] = await Promise.all([requireRole("student"), getI18n()]);
   const [r, titles] = await Promise.all([studentRecord(user.id), itemTitles()]);
   const due = r.due
     .filter((d) => titles.has(d.item_id))
@@ -17,8 +18,8 @@ export default async function Revision() {
     .sort((a, b) => a.p.accuracy - b.p.accuracy);
   return (
     <div className="space-y-6">
-      <Banner art="rise" focus="center 22%" eyebrow="Spaced Repetition" title="Revision Today">
-        Hardest items appear first. Verses you remember well return after longer gaps.
+      <Banner art="rise" focus="center 22%" eyebrow={t.navRevision} title={t.revisionTitle}>
+        {t.revisionSub}
       </Banner>
       {!due.length && <Empty>You are completely up to date! <Link className="font-bold text-emerald underline" href="/learn">Explore a new chapter</Link></Empty>}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -37,7 +38,7 @@ export default async function Revision() {
               </div>
               <Link className="btn btn-gold w-full" href={`/practice/${d.kind}/${d.item_id}?type=${type}`}>
                 <Icon name="repeat" className="size-4" />
-                Revise Now
+                {t.reviseNow}
               </Link>
             </div>
           );
