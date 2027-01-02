@@ -70,7 +70,7 @@ export default async function Learn() {
                   <Link key={c.id} href={`/learn/${c.id}`} className="card card-hover group flex flex-col overflow-hidden">
                     <div className="relative h-32 overflow-hidden bg-forest">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={img} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                      <img src={img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0e2217]/80 via-transparent to-transparent" />
                       <span className="pill pill-white absolute left-3 top-3">{t.ch} {c.number}</span>
                       <span className="pill pill-gold absolute right-3 top-3">{t.term} {c.term}</span>

@@ -21,7 +21,7 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-rule/80 bg-[#faf7f0]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-rule/80 bg-[#faf7f0]/95">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Logo size="sm" />
           <div className="hidden items-center gap-2 rounded-full border border-rule bg-white px-4 py-1.5 text-sm font-semibold text-fade md:flex">

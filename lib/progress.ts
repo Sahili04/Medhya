@@ -1,11 +1,12 @@
 import "server-only";
+import { cache } from "react";
 import { average, day, daysAgo } from "./format";
 import { db } from "./supabase/server";
 
 export type Progress = { kind: "shloka" | "herb" | "classification"; item_id: string; level: number; attempts: number; errors: number; accuracy: number; seconds_spent: number; last_practiced_at: string };
 
 /** Everything the student pages need about one student. RLS limits who can ask. */
-export async function studentRecord(studentId: string) {
+export const studentRecord = cache(async (studentId: string) => {
   const s = await db();
   const mine = (table: string, columns = "*") => s.from(table).select(columns).eq("student_id", studentId);
   const [progress, schedule, xp, streak, attempts, badges, memberships] = await Promise.all([
@@ -47,7 +48,7 @@ export async function studentRecord(studentId: string) {
       return { ...a, progress: sub?.progress ?? 0, reps: sub?.reps ?? 0, done: !!sub?.completed_at, late: !!sub?.is_late, accuracy: sub?.accuracy as number | null };
     }),
   };
-}
+});
 
 /** Share of all available items' seven mastery steps that have been earned. */
 export function mastery(progress: Progress[], ids: string[]) {

@@ -9,7 +9,12 @@ export async function proxy(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !key) {
-    console.error("Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY environment variables.");
+    return isPublic ? NextResponse.next({ request }) : NextResponse.redirect(new URL("/login", request.url));
+  }
+
+  // Fast path: if no Supabase auth cookie exists, avoid a remote network round-trip.
+  const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
+  if (!hasAuthCookie) {
     return isPublic ? NextResponse.next({ request }) : NextResponse.redirect(new URL("/login", request.url));
   }
 

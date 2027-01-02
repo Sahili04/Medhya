@@ -23,7 +23,7 @@ export function Banner({
     <header className="relative mb-7 overflow-hidden rounded-[1.75rem] border border-rule bg-forest shadow-[0_18px_40px_-20px_rgba(24,59,42,0.45)]">
       {/* Crisp, unblurred background photograph */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image} alt="" className="h-56 w-full object-cover sm:h-64" style={{ objectPosition: focus }} />
+      <img src={image} alt="" loading="eager" decoding="async" className="h-56 w-full object-cover sm:h-64" style={{ objectPosition: focus }} />
       <div className="absolute inset-0 bg-gradient-to-r from-[#0e2217]/92 via-[#122b1e]/72 to-[#122b1e]/35" />
       <Lotus className="pointer-events-none absolute right-5 top-4 size-12 opacity-65 sm:size-14" color="#eab346" />
       <div className="absolute inset-0 flex flex-col justify-end p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7">

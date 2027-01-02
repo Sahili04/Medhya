@@ -24,7 +24,7 @@ export function Shell({
   const initial = (name?.trim()[0] ?? "M").toUpperCase();
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-rule/80 bg-[#faf7f0]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-rule/80 bg-[#faf7f0]/95">
         <div className="mx-auto max-w-6xl px-4 py-3">
           <div className="flex items-center justify-between gap-2.5">
             <div className="shrink-0">

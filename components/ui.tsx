@@ -19,7 +19,7 @@ export function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   return (
     <span className="inline-flex items-center gap-2 shrink-0">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/medhya-logo.png" alt="MEDHYA" className={`${imgClass} rounded-xl bg-white object-contain p-0.5 shadow-sm ring-1 ring-rule`} />
+      <img src="/images/medhya-logo-sm.png" alt="MEDHYA" width={40} height={40} className={`${imgClass} rounded-xl bg-white object-contain p-0.5 shadow-sm ring-1 ring-rule`} />
       <span className={`font-serif font-bold tracking-wide text-forest ${textClass}`}>MEDHYA</span>
     </span>
   );

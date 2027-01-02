@@ -27,7 +27,7 @@ export default async function Herbs() {
           <Link key={h.id} href={`/herbs/${h.id}`} className="card card-hover group flex flex-col overflow-hidden">
             <div className="relative h-44 overflow-hidden bg-sage">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={h.image_url || FALLBACK_ART[i % FALLBACK_ART.length]} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+              <img src={h.image_url || FALLBACK_ART[i % FALLBACK_ART.length]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
               <span className="pill pill-white absolute left-3 top-3">
                 <Icon name="leaf" className="size-3.5 text-emerald" />
                 {t.dravya}

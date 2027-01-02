@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { ItemData, ItemKind, Question, Herb } from "./exercises";
 import { db } from "./supabase/server";
 
@@ -45,8 +46,8 @@ export const ITEM_TABLE = { shloka: "shlokas", herb: "herb_modules", classificat
 export const ITEM_NAME = { shloka: "title", herb: "sanskrit_name", classification: "title" } as const;
 export const ITEM_PATH = { shloka: "/shloka", herb: "/herbs", classification: "/classify" } as const;
 
-/** Titles of every item this user can see, keyed by id. */
-export async function itemTitles() {
+/** Titles of every item this user can see, keyed by id (cached per request). */
+export const itemTitles = cache(async () => {
   const s = await db();
   const map = new Map<string, { title: string; kind: ItemKind }>();
   await Promise.all((Object.keys(ITEM_TABLE) as ItemKind[]).map(async (kind) => {
@@ -54,4 +55,4 @@ export async function itemTitles() {
     (data ?? []).forEach((r: any) => map.set(r.id, { title: r.title, kind }));
   }));
   return map;
-}
+});
